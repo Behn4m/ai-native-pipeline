@@ -58,6 +58,16 @@ Pushing the work branch is not a PR. Nothing reaches main until step 17.
 
 One design PR serves every affected subsystem, so it merges once: after every subsystem in its "Affected subsystems" checklist has an open code PR with a passing conformance report against the current design branch head. A subsystem that finishes early waits with its code PR open. If the design branch moves after a subsystem's conformance check (for example, another subsystem's cross-system decision was applied), that subsystem reruns `/pipeline:spec` and `/pipeline:verify-design` before the gate.
 
+### Project 0: baseline
+
+Every project changes an existing system design, so the design must have a starting point.
+
+- **New product:** design main starts as the scaffold templates. The first project's `prd.md` change and step 2 write the whole system design.
+- **Existing product:** before the first project, the design session runs `/pipeline:baseline` in the design repo on `design/baseline`. It reads the code repos (read-only) and drafts all five system design docs as the product is today. The baseline design PR lists, for every ID, the code it was read from, plus mismatches (where producer and consumer of an interface disagree, or code contradicts its docs) and open questions. It never guesses.
+- The baseline changes no code, so it merges after human review, without code PRs or the once-per-project gate. Each mismatch becomes the first project or a known issue in Linear; the baseline keeps describing the code as it is.
+- The baseline's ACs describe tested existing behaviour, so every later project treats them as regression ACs.
+- Code repos are set up after the baseline merges, citing the `CMP-` IDs it defined.
+
 ## Findings
 
 A finding is a gap, contradiction or wrong assumption in the system design, found at any step.
@@ -137,6 +147,7 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 
 - System design docs hold no code and no history. Decisions live in design PR descriptions and comments.
 - Every project starts with a change to `prd.md`; a design branch without one is not a project.
+- An existing product enters the pipeline through one baseline (Project 0) before its first project. The baseline describes the code as it is and changes no code.
 - New IDs take the next number free on design main and on every open `design/*` branch. IDs are never renumbered or reused; removed ones are marked retired.
 - Interfaces are defined only in `dataflow.md`. A spec that needs a new or changed interface raises a cross-system finding.
 - The `design/` submodule is read-only in code repos. A hook enforces this.

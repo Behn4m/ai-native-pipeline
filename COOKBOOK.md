@@ -2,6 +2,19 @@
 
 Recipes for running work through the pipeline. Setup is in the [README](README.md#initialize-repos); rules are in [PIPELINE.md](PIPELINE.md).
 
+## Bring an existing product into the pipeline (Project 0)
+
+Once per product, before its first project. A new product skips this: its first project writes the system design ([Project 0](PIPELINE.md#project-0-baseline)).
+
+| # | Who | Where | Do |
+|---|---|---|---|
+| 1 | You | Your machine | Create the design repo from the scaffold ([README](README.md#2-create-the-design-repo-once-per-product)) and clone every code repo locally. |
+| 2 | Design session | Design repo | `/pipeline:baseline <code-repo-path> ...` → draft baseline design PR on `design/baseline` |
+| 3 | You | Baseline design PR | Check the evidence for each ID. Answer the open questions in the design session; it updates the branch. |
+| 4 | You | Linear | Decide each mismatch: make it the first project, or record it as a known issue. |
+| 5 | You | Design repo | Merge the baseline PR. No code PRs are needed. |
+| 6 | You | Each code repo | Set it up against design main ([README](README.md#3-create-a-code-repo-once-per-subsystem)), citing the `CMP-` IDs the baseline defined. |
+
 ## Run a project through the pipeline
 
 A project is a new update to `prd.md`, handed to the development teams ([terms](PIPELINE.md#terms)).

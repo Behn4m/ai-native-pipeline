@@ -23,7 +23,7 @@ The full flow is in [diagrams/ai-native-development-pipeline.drawio](diagrams/ai
 | How often | What | Where |
 |---|---|---|
 | Once per machine | Install the plugin | Claude Code |
-| Once per product | Create the design repo and code repos | [Initialize repos](#initialize-repos) |
+| Once per product | Create the design repo and code repos; baseline an existing product (Project 0) | [Initialize repos](#initialize-repos) |
 | Every project | Run the loop: change `prd.md`, run skills, decide at gates | Design and code repos ([COOKBOOK.md](COOKBOOK.md)) |
 | Every few projects | Improve the pipeline | This repo |
 
@@ -58,9 +58,16 @@ Type `/pipeline:` to check that the skills are listed.
 1. Create a repo, e.g. `<product>-design`.
 2. Copy everything from `scaffolds/design-repo/` into it.
 3. Fill the `<placeholders>` in `CLAUDE.md`.
-4. Fill `prd.md` with the product as it stands (or leave it empty for a new product) and commit to `main`. From then on, each project is a new update to `prd.md`, handed to the development teams.
+4. Commit to `main`.
+5. Give the system design its starting point:
+   - **New product:** nothing more. The docs stay as templates, and your first project writes them.
+   - **Existing product:** run Project 0, the baseline. Clone the code repos locally and run `/pipeline:baseline <code-repo-path> ...` in the design repo. It drafts all five docs from the code as it is today and opens a baseline design PR with the evidence, mismatches and open questions. Review it, answer the questions, decide each mismatch (first project or known issue), and merge it. It changes no code.
+
+From then on, each project is a new update to `prd.md`, handed to the development teams.
 
 ### 3. Create a code repo (once per subsystem)
+
+A code repo needs its subsystem's `CMP-` IDs on design main. For an existing product, create it after the baseline merges. For a new product, create it after your first project's step 2 names the components on its design branch; `/pipeline:spec` checks that branch out in the submodule.
 
 1. Create a repo, e.g. `<product>-backend`.
 2. Copy everything from `scaffolds/code-repo/` into it.

@@ -4,6 +4,7 @@ Release history of the pipeline. Versions match `version` in [pipeline-plugin/.c
 
 ## Unreleased
 
+- Project 0, the baseline: new `/pipeline:baseline` drafts the system design of an existing product from its code repos (read-only) and opens a baseline design PR with evidence, mismatches and open questions. It changes no code and merges after human review. A new product starts from the scaffold templates instead. README setup, [PIPELINE.md](PIPELINE.md#project-0-baseline) and COOKBOOK updated; code repos are set up after the baseline (or the first project's step 2) defines their `CMP-` IDs.
 - `prd.md` describes the product; each project is a new update to it, handed to the development teams. Terms (product, project, milestone) defined in [PIPELINE.md](PIPELINE.md#terms). Milestones move to the Linear project and the design PR. Specs split project ACs (must pass in sim and real) from regression ACs (automated tests stay green). New IDs are allocated across main and all open design branches.
 - Terminology: "System design" for the design repo, "Subsystem design" and "Subsystem spec" for code repos. `docs/detailed-design.md` is now `docs/subsystem-design.md`.
 - Diagram updated to the 17 steps.
