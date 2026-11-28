@@ -3,9 +3,9 @@ id: F-xxx
 project: <project>
 raised_at: step <n>
 type: gap / contradiction / wrong assumption
-scope: local / cross-system
+scope: local / design
 status: open
-synced_to: <design PR comment link / design repo issue / known issue in code PR>
+synced_to: <design PR review link / design repo issue / known issue in code PR>
 ---
 
 # F-xxx: <title>
@@ -16,7 +16,7 @@ synced_to: <design PR comment link / design repo issue / known issue in code PR>
 
 ## Scope reason
 
-<Why local or cross-system. Cross-system if it touches a DF ID, a shared CON ID, a CMP owned by another subsystem, or another subsystem's AC.>
+<Why local or design. Design if covering the gap changes a system design doc (DF, CON, CMP, UF or AC). Local if only this repo's internals change.>
 
 ## Evidence
 
@@ -36,10 +36,10 @@ synced_to: <design PR comment link / design repo issue / known issue in code PR>
 
 <Agent's recommendation, one line.>
 
+## Suggestion
+
+<Design findings: the exact design change that would cover the gap (file, section, new text). Say if it changes prd.md, which also needs product management. Local findings: "none".>
+
 ## Decision
 
-<Filled by the human: the chosen option and any detail. Then set status: decided.>
-
-## Design change
-
-<Filled by /pipeline:findings-sync: the design file, section and exact proposed text.>
+<Local: product management's choice. Design: the System designer's decision on the design PR (suggestion approved, or the other way the gap is covered), plus product management's approval if prd.md changes. Then set status: decided.>

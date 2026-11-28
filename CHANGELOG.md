@@ -2,8 +2,17 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
-## Unreleased
+## 0.3.0 — 2026-11-28
 
+Fixes from the HomeHub simulation ([report](simulations/home-mvp/REPORT.md), [gaps](simulations/home-mvp/GAPS.md)).
+
+- New human roles: **System designer** owns the system design, approves it at the end of step 2 (code repos start only after `[system-designer] approved`) and decides design findings; **developers** choose and name the code repos after the design is approved. Product management keeps `prd.md` and approves any change to it.
+- Findings are `local` or `design`. A design finding is posted right away as a review on the design PR with a suggested change; the System designer approves it or covers the gap another way. Approved changes are design updates that each code repo takes when its progress allows (step 12, now "Take design update"); a blocked task takes it first, and every repo is on the final design head before the merge gate. Step 11 is now a findings check. `/pipeline:findings-sync` reads decisions back from the design PR.
+- A plan deviation never changes the system design; anything that would is a design finding. Verify-plan checks it.
+- Design docs name components with the ID beside them (Hub gateway `CMP-005`). `components.md` opens with a containment diagram, `userflow.md` and `dataflow.md` with one sequence diagram each; tables stay the contract.
+- `/pipeline:design` offers a flow trace to the System designer; `/pipeline:spec` records every finding it finds before stopping and refreshes the plan after a design update.
+- Code repos are created after the first system design is approved (README setup).
+- Diagram labels for steps 2, 11 and 12 updated.
 - `prd.md` describes the product; each project is a new update to it, handed to the development teams. Terms (product, project, milestone) defined in [PIPELINE.md](PIPELINE.md#terms). Milestones move to the Linear project and the design PR. Specs split project ACs (must pass in sim and real) from regression ACs (automated tests stay green). New IDs are allocated across main and all open design branches.
 - Terminology: "System design" for the design repo, "Subsystem design" and "Subsystem spec" for code repos. `docs/detailed-design.md` is now `docs/subsystem-design.md`.
 - Diagram updated to the 17 steps.

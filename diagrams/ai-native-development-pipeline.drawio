@@ -48,7 +48,7 @@
             <mxPoint x="1120.0000000000002" y="-670" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="BqzLKZlkfCEEdNWO0CTL-10" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=11;strokeWidth=2;fontColor=#333333;" value="&lt;b&gt;2. System Design&lt;/b&gt;&lt;br&gt;New design branch, system design docs updated, PR states the decision" vertex="1">
+        <mxCell id="BqzLKZlkfCEEdNWO0CTL-10" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=11;strokeWidth=2;fontColor=#333333;" value="&lt;b&gt;2. System Design&lt;/b&gt;&lt;br&gt;Design branch and PR; System designer approves before code repos start" vertex="1">
           <mxGeometry height="60" width="160" x="881" y="-510" as="geometry" />
         </mxCell>
         <mxCell id="BqzLKZlkfCEEdNWO0CTL-11" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=11;strokeWidth=2;fontColor=#333333;" value="&lt;b&gt;8. Verify on simulation&lt;/b&gt;&lt;br&gt;Run the acceptance tests in simulation" vertex="1">
@@ -206,10 +206,10 @@
         <mxCell id="Nyx5tD9UW-mgUg_xOWN1-12" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;rotation=-90;" value="Implementation" vertex="1">
           <mxGeometry height="40" width="160" x="500" y="-340" as="geometry" />
         </mxCell>
-        <mxCell id="P17-11" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=10;strokeWidth=1;fontStyle=0;fontColor=#333333;" value="&lt;span&gt;11. Findings sync&lt;/span&gt;&lt;br&gt;Decided findings become design PR suggestions" vertex="1">
+        <mxCell id="P17-11" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=10;strokeWidth=1;fontStyle=0;fontColor=#333333;" value="&lt;span&gt;11. Findings check&lt;/span&gt;&lt;br&gt;Every design finding decided on the design PR" vertex="1">
           <mxGeometry height="40" width="160" x="2080" y="-340" as="geometry" />
         </mxCell>
-        <mxCell id="P17-12" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=10;strokeWidth=1;fontStyle=0;fontColor=#333333;" value="&lt;span&gt;12. Apply design suggestions&lt;/span&gt;&lt;br&gt;Human commits them on the design PR" vertex="1">
+        <mxCell id="P17-12" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=10;strokeWidth=1;fontStyle=0;fontColor=#333333;" value="&lt;span&gt;12. Take design update&lt;/span&gt;&lt;br&gt;Submodule to design head, spec rerun" vertex="1">
           <mxGeometry height="40" width="160" x="2320" y="-500" as="geometry" />
         </mxCell>
         <mxCell id="P17-13" parent="1" style="rounded=1;fillColor=#f5f5f5;strokeColor=#666666;whiteSpace=wrap;html=1;fontSize=10;strokeWidth=1;fontStyle=0;fontColor=#333333;" value="&lt;span&gt;13. Conformance check&lt;/span&gt;&lt;br&gt;Code against the updated system design" vertex="1">

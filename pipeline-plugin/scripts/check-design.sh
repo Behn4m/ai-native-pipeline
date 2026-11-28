@@ -25,16 +25,16 @@ if [ $? -eq 2 ]; then
 fi
 head=$(git -C "$root/design" rev-parse -q --verify "origin/$branch" 2>/dev/null)
 if [ -n "$head" ] && [ "$head" != "$sha" ]; then
-  echo "Pipeline: the design branch $branch moved since docs/spec.md was written (spec ${sha:0:7}, branch ${head:0:7})."
-  echo "Rerun /pipeline:spec <subsystem> $branch before planning or building."
+  echo "Pipeline: the design branch $branch has a design update since docs/spec.md was written (spec ${sha:0:7}, branch ${head:0:7})."
+  echo "Take it with /pipeline:spec <subsystem> $branch when progress allows (step 12). A task blocked by a design finding takes it first; the merge gate needs it."
 fi
 
 project=${branch#design/}
 dir="$root/.pipeline/findings/$project"
 if [ -d "$dir" ]; then
   open=$(grep -l '^status:[[:space:]]*open' "$dir"/F-*.md 2>/dev/null | xargs -r -n1 basename -s .md | tr '\n' ' ')
-  waiting=$(grep -l '^scope:[[:space:]]*cross-system' "$dir"/F-*.md 2>/dev/null | xargs -r grep -l -E '^status:[[:space:]]*(decided|synced)' 2>/dev/null | xargs -r -n1 basename -s .md | tr '\n' ' ')
-  [ -n "$open" ] && echo "Pipeline: open findings waiting for a decision: $open"
-  [ -n "$waiting" ] && echo "Pipeline: cross-system decisions not yet applied to the system design: $waiting"
+  waiting=$(grep -l '^scope:[[:space:]]*design' "$dir"/F-*.md 2>/dev/null | xargs -r grep -l -E '^status:[[:space:]]*decided' 2>/dev/null | xargs -r -n1 basename -s .md | tr '\n' ' ')
+  [ -n "$open" ] && echo "Pipeline: open findings waiting for a decision (design findings: on the design PR): $open"
+  [ -n "$waiting" ] && echo "Pipeline: design decisions this repo has not taken as a design update yet: $waiting"
 fi
 exit 0

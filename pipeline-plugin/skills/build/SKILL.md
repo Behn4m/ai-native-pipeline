@@ -10,10 +10,10 @@ Run in a **code repo**.
 3. Run `${CLAUDE_PLUGIN_ROOT}/scripts/attach-findings.sh`. If it reports `unreachable`, stop: open findings cannot be ruled out. Then read the findings in `.pipeline/findings/<project>/` (project = `design_branch` in the spec without `design/`):
    - `open`: do not work on the affected task. Work on other tasks, or stop if none are left.
    - `decided`, scope `local`: implement the decision in the affected task.
-   - `decided` or `synced`, scope `cross-system`: do not work on the affected task until it is `applied`.
+   - `decided`, scope `design`: do not work on the affected task until this repo takes the design update and the finding is `applied` (tell the human to run `/pipeline:spec`, step 12).
    - `applied`: the system design already states the decision; follow the system design.
 4. Confirm you are on `work/<project>`; switch to it if not. Never work on main.
 5. Implement tasks in plan order. After every change, run the build, unit tests and lint from CLAUDE.md. Fix failures before moving on. When a task builds and passes, commit it (`T<n>: <task title>`) and push.
-6. Implement only what the plan, the system design and decided findings say. If the plan is wrong in a small, local way, note it for the human. If the system design is wrong or missing something, run `/pipeline:finding` and pause that task.
+6. Implement only what the plan, the system design and decided findings say. If the plan is wrong in a small, local way, note it for the human. If the system design is wrong or missing something, run `/pipeline:finding` and pause that task; other tasks may continue.
 7. Commit and push only to `work/<project>`. Never open a PR or push to main; that is steps 14 and 17.
 8. Report: tasks done, tasks paused on findings, build and unit test status, and anything that deviated from the plan. Then tell the human to run `/pipeline:verify-sim`.

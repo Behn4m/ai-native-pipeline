@@ -4,16 +4,18 @@ This repo is the system design for <product>. It is the source of truth for ever
 
 ## If you are in a code repo
 
-Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run `/pipeline:finding` and stop.
+Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run `/pipeline:finding`: it posts the gap to the design PR for the System designer, and the affected task waits.
 
 ## If you are the design session
 
-You are the only editor of this repo.
+You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start, and decide design findings on the design PR. Commit only changes they approved; a change to `prd.md` also needs product management.
 
 - No code in any file. Describe behaviour and contracts in prose and tables.
 - No history. Docs describe the current system only. Decisions and their rationale live in the design PR description.
 - Do not repeat content. If another doc explains something, link to it.
 - Every element gets a stable ID (see below). Never reuse or renumber an ID; retire it instead.
+- Refer to components by name, with the ID beside it as inline code: "Hub gateway `CMP-005`". `components.md` gives each component a short name no other component uses.
+- Each of `components.md`, `userflow.md` and `dataflow.md` opens with one Mermaid diagram that covers the whole file. Keep it in sync with the tables below it; the tables stay the contract. Inside diagrams, write the ID as plain text ("Hub gateway CMP-005").
 - Interfaces between components are defined only in `dataflow.md`.
 - Filenames are unique across the repo. When a topic outgrows its file, propose a split.
 - A project is a new update to `prd.md`, handed to the development teams. Every design change belongs to a project: it happens on a branch `design/<project>` and lands through one PR using the PR template.

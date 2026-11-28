@@ -9,8 +9,8 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 | # | Who | Where | Do |
 |---|---|---|---|
 | 1 | You | Linear + design repo | Create the Linear project and its milestones from `linear/project-template.md`. On branch `design/<project>`, change `prd.md`: add or change `AC-` IDs (next free ID; retire, never renumber). |
-| 2 | Design session | Design repo | `/pipeline:design <project>` → design PR opened |
-| 3 | Code session | Each affected code repo | `/pipeline:spec <subsystem> design/<project>` → `docs/spec.md` on branch `work/<project>` |
+| 2 | Design session, then System designer | Design repo | `/pipeline:design <project>` → design PR opened. The System designer reviews it (optionally with the flow trace) and approves; the session posts `[system-designer] approved`. Developers choose the code repo for any new subsystem. |
+| 3 | Code session | Each affected code repo | `/pipeline:spec <subsystem> design/<project>` → `docs/spec.md` on branch `work/<project>` (stops if the design is not approved) |
 | 4 | Code session | Code repo | `/pipeline:plan <linear-issue>` → `docs/plan.md`, `docs/subsystem-design.md` |
 | 5 | Reviewer subagent | Code repo | `/pipeline:verify-plan` → `.pipeline/verify-report.md` |
 | 6 | You | | Read the report. To approve, set `status: approved` in `plan.md`. To revise, go back to step 4. `/pipeline:build` commits your approval. |
@@ -18,8 +18,8 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 | 8 | Code session | Code repo | `/pipeline:verify-sim` |
 | 9 | You + session | Real environment | `/pipeline:verify-real` |
 | 10 | You | | Review the diff. Say "go" or send it back to build. |
-| 11 | Code session | Code repo | `/pipeline:findings-sync` → decided findings become design PR suggestions; you choose issue or known issue for open ones |
-| 12 | You | Design PR on GitHub | Commit the suggestions (edit them if needed). Then rerun `/pipeline:spec <subsystem> design/<project>` in the code repo. |
+| 11 | Code session | Code repo | `/pipeline:findings-sync` → checks every design finding is decided; you choose issue or known issue for open local ones |
+| 12 | Code session | Code repo | Take the latest design update: `/pipeline:spec <subsystem> design/<project>`. Done earlier whenever progress allows; required here. |
 | 13 | Reviewer subagent | Code repo | `/pipeline:verify-design` → `.pipeline/conformance-report.md`. Fail: back to step 7. |
 | 14 | Code session | Code repo | `/pipeline:pr` |
 | 15 | You | Design PR | When every box under "Affected subsystems" is ticked, confirm the merge. |
@@ -28,22 +28,22 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 
 ## Handle a finding
 
-The agent raises it with `/pipeline:finding`, writes it to the findings archive (`.pipeline/findings/<project>/F-xxx.md`, on the `pipeline/findings` branch), pauses the affected task and asks you to choose an option. Answer in the terminal.
+The agent raises it with `/pipeline:finding`, writes it to the findings archive (`.pipeline/findings/<project>/F-xxx.md`, on the `pipeline/findings` branch) and pauses the affected task. Other tasks may continue.
 
-**Local finding** (only this subsystem is affected):
+**Local finding** (only this repo's internals; the system design stays as it is):
 
-1. You choose. The agent records the decision and continues the build with it.
-2. The decision reaches the system design at step 11, together with the others.
+1. Product management chooses in the terminal. The agent records the decision and continues the build with it.
+2. The code PR lists it.
 
-**Cross-system finding** (touches an interface, a shared constraint or another subsystem's component):
+**Design finding** (covering it changes a system design doc):
 
-1. You choose. The agent records the decision; the affected task stays paused.
-2. Run `/pipeline:findings-sync F-xxx`. It posts the design change on the design PR.
-3. Commit the suggestion on GitHub.
-4. Rerun `/pipeline:spec <subsystem> design/<project>`. The finding becomes `applied` and the build continues.
-5. Other subsystems see "design changed, rerun `/pipeline:spec`" when their next session starts.
+1. The agent posts it right away as a review on the design PR, with a suggested design change. Duplicates from other repos join the same thread.
+2. The System designer approves the suggestion (commit it on GitHub, or ask `/pipeline:design <project>` to commit it), or rejects it and covers the gap another way. If it changes `prd.md`, product management approves too.
+3. In the code repo, `/pipeline:findings-sync` records the decision.
+4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied`, and the plan is refreshed.
+5. Other code repos see "design update" at session start and take it when their progress allows; all take it before the merge gate.
 
-**Undecided at the end** (step 11): you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
+**Undecided at the end** (step 11): design findings must be decided. For open local findings, you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
 
 ## Handle a test failure
 
@@ -70,8 +70,8 @@ On the 3rd failure of the same AC, it becomes a finding.
 ## Quick rules
 
 - Never edit `design/` from a code repo. A hook blocks it.
-- Only you set `status: approved` on a plan and decide findings.
-- Cross-system decisions reach the system design before the build continues; local decisions reach it before the PR.
+- Only humans set `status: approved` on a plan and decide findings: product management for local ones and anything in `prd.md`, the System designer for design ones.
+- Code repos start only from an approved system design. Design decisions reach the system design as design updates; each repo takes them when progress allows, and before the merge gate.
 - The design PR merges once, after every affected subsystem's code PR is open; then each code PR merges.
 - Each code repo works on `work/<project>`; skills commit and push there. Nothing reaches main before step 17.
 - Cite IDs, don't copy content.

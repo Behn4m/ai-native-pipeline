@@ -9,8 +9,8 @@ Agents write code fast, but on their own they drift. They make up interfaces, wo
 - **One source of truth.** A system design repo (`prd.md`, `components.md`, `dataflow.md`, `userflow.md`, `constraints.md`) describes the whole product. Only the design session edits it.
 - **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule and imports its `CLAUDE.md`, so all agents share the same system model.
 - **Spec before code.** Each agent turns the system design into a subsystem spec and a plan before it writes any code. An independent reviewer checks the plan against the system design.
-- **Findings, not workarounds.** When an agent finds a gap or contradiction, it records it in a findings archive and pauses. You decide. Decisions that affect other subsystems go into the system design straight away; the rest are proposed as design changes before the code merges, and a reviewer checks the code matches the updated design.
-- **Humans at the gates.** You set the scope, approve deviations, review the diff and confirm merges. Agents do everything in between.
+- **Findings, not workarounds.** When an agent finds a gap or contradiction, it records it in a findings archive and pauses. A gap in the system design goes straight to the design PR as a review with a suggested fix; the System designer decides, and each code repo takes the design update when its progress allows. Local gaps are decided in the repo. A reviewer checks the code matches the design before it merges.
+- **Humans at the gates.** Product management sets the scope and owns `prd.md`. The System designer approves the system design and decides design findings. Developers choose the code repos and review the work. Agents do everything in between.
 - **Same method everywhere.** The pipeline ships as a Claude Code plugin:
   - Skills fix the procedure for each step.
   - Templates fix the output format.
@@ -23,11 +23,11 @@ The full flow is in [diagrams/ai-native-development-pipeline.drawio](diagrams/ai
 | How often | What | Where |
 |---|---|---|
 | Once per machine | Install the plugin | Claude Code |
-| Once per product | Create the design repo and code repos | [Initialize repos](#initialize-repos) |
+| Once per product | Create the design repo; create code repos after the first system design is approved | [Initialize repos](#initialize-repos) |
 | Every project | Run the loop: change `prd.md`, run skills, decide at gates | Design and code repos ([COOKBOOK.md](COOKBOOK.md)) |
 | Every few projects | Improve the pipeline | This repo |
 
-**Day to day**, you work in the design and code repos, not here. The skills carry the procedure, and your job is the gates: green light, findings, diff review, merge.
+**Day to day**, you work in the design and code repos, not here. The skills carry the procedure, and your job is the gates: design approval, findings, green light, diff review, merge.
 
 **Improve the pipeline** by treating this repo as a product:
 
@@ -62,6 +62,8 @@ Type `/pipeline:` to check that the skills are listed.
 
 ### 3. Create a code repo (once per subsystem)
 
+Code repos follow the design. After the System designer approves the first project's system design (step 2), the developers decide which code repos its subsystems need and name them, and post that choice on the design PR. Do the same whenever a later project adds a subsystem.
+
 1. Create a repo, e.g. `<product>-backend`.
 2. Copy everything from `scaffolds/code-repo/` into it.
 3. Add the design repo as a submodule:
@@ -90,6 +92,7 @@ Then run your first project with [COOKBOOK.md](COOKBOOK.md).
 | `COOKBOOK.md` | Recipes: project loop, findings, test failures, changing the pipeline |
 | `CHANGELOG.md` | Release history of the pipeline and plugin |
 | `diagrams/` | Pipeline diagram |
+| `simulations/` | Teaching runs of the pipeline: report and gaps per run |
 | `scaffolds/` | Starter files copied once into new design and code repos |
 | `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks |
 | `linear/` | Linear project and issue templates |

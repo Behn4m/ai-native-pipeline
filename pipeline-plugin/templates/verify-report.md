@@ -13,6 +13,7 @@ design_sha: <commit>
 | Every spec item maps to the plan | pass / fail | |
 | Every cited ID exists in the system design | pass / fail | |
 | No interface defined outside dataflow.md | pass / fail | |
+| No deviation changes the system design | pass / fail | A design-changing deviation must be a design finding |
 | Every AC in the spec has a test | pass / fail | |
 | Plan respects every applicable CON | pass / fail | |
 | Plan matches this project's `prd.md` change | pass / fail | |
@@ -20,9 +21,9 @@ design_sha: <commit>
 
 ## Deviations for approval
 
-| Deviation | Reason | Impact | Design change needed |
-|---|---|---|---|
-| <deviation> | <reason> | <impact> | yes / no |
+| Deviation | Reason | Impact |
+|---|---|---|
+| <deviation> | <reason> | <impact> |
 
 ## Questions for green light
 

@@ -31,11 +31,11 @@ design_sha: <design submodule commit>
 
 ## Deviations
 
-Places this plan narrows or departs from the spec. Each one needs approval at green light.
+Places this plan narrows the spec without changing the system design. Each one needs approval at green light. Anything that would change the system design is not a deviation: raise a design finding instead.
 
-| What | Why | Design change needed |
-|---|---|---|
-| <deviation> | <reason> | yes / no |
+| What | Why |
+|---|---|
+| <deviation> | <reason> |
 
 ## Open points
 

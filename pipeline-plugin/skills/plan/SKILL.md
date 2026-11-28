@@ -13,9 +13,9 @@ Linear issue: $ARGUMENTS
 3. Fill `docs/plan.md` from `${CLAUDE_PLUGIN_ROOT}/templates/plan.md` with `status: draft`:
    - Every spec item maps to a module and task.
    - Every AC maps to a test.
-   - Every place the plan narrows or departs from the spec is listed under Deviations.
+   - Every place the plan narrows the spec is listed under Deviations. A deviation never changes the system design; if covering something needs a design change (a missing error case, a new field, a looser limit), it is a design finding.
    - Open points are split into design questions and product questions.
    - Tasks are small enough to build and test one at a time.
-4. If a design question blocks the plan, run `/pipeline:finding` and stop.
+4. If a design question blocks the plan or would need a design change, run `/pipeline:finding` for it and stop.
 5. Commit `docs/plan.md` and `docs/subsystem-design.md` (`plan: <linear issue>`, status draft) and push.
 6. Report the plan summary and tell the human to run `/pipeline:verify-plan`.

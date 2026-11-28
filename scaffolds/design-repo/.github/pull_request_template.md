@@ -4,7 +4,8 @@ This description is the permanent record of the decision. System design docs hol
 
 **Linear project:** <link>
 **PRD change:** <what this project adds or changes in `prd.md`, citing AC IDs>
-**Also triggered by:** <none / finding F-xxx / green-light deviation>
+**Also triggered by:** <none / design finding repo#F-xxx>
+**System designer approval:** <`[system-designer] approved @ sha` comment link; code repos start only after it>
 
 ### Milestones
 
