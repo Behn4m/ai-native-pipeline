@@ -1,6 +1,6 @@
 # Pipeline rulebook
 
-The system design repo is the single source of truth. Code repos implement against it and never change it. Every gap found during implementation goes to a human; agents never code around it. Every decision reaches the system design before the code merges.
+The system design repo is the single source of truth. Code repos implement against it and never change it. Every gap found during implementation goes to a human; agents never code around it. Design gaps go to the System designer as issues in the design repo. Every decision reaches the system design before the code merges.
 
 ## Terms
 
@@ -14,18 +14,22 @@ The system design repo is the single source of truth. Code repos implement again
 
 | Role | Where | Does |
 |---|---|---|
-| Product management (human) | Linear, design repo | Scopes, decides findings, gives green light, applies design suggestions, confirms merges. |
-| Design session (agent) | Design repo | The only agent that edits system design docs. Writes the system design. |
-| Implementation session (agent, one per code repo) | Code repo | Writes the subsystem spec, plan and code. Reads design through the `design/` submodule only. Records findings and proposes design changes. |
+| Product management (human) | Linear, design repo | Scopes the project and owns `prd.md`. Commits any change to `prd.md`, including the `prd.md` part of a design finding (referencing its issue); decides local findings; gives green light, confirms merges. |
+| System designer (human) | Design repo | Owns the system design. Approves it at the end of step 2 by marking the draft design PR ready for review, before any code repo starts. Decides design finding issues: commits the design change, or closes the issue as duplicate or not planned. May use AI tools for any check. |
+| Developers (human) | Code repos | Decide which code repos the subsystems need and name them (after step 2). Run the implementation sessions and choose when each repo takes a design update. May use AI tools. |
+| Design session (agent) | Design repo | The only agent that edits system design docs. Writes the system design and commits changes the System designer approved. |
+| Implementation session (agent, one per code repo) | Code repo | Writes the subsystem spec, plan and code. Reads design through the `design/` submodule only. Raises findings; opens an issue in the design repo for each design finding, with a suggestion. |
 | Reviewer (independent subagent) | Code repo | Checks the plan (step 5) and the finished code (step 13) against the system design. Never saw them being written. |
+
+GitHub access decides who holds a human role. Only the System designer and product management have write access to the design repo; developers have read access, which lets them open issues there. Their GitHub handles are in the design repo's `CLAUDE.md`. A design decision is a commit on the design branch that references the finding's issue, or the System designer closing the issue as duplicate or not planned; a closure counts only if a design repo writer made it. Comments decide nothing. Agents never commit a decision or close an issue on their own judgment.
 
 ## Steps
 
 | # | Step | Owner | Input | Output | Gate |
 |---|---|---|---|---|---|
 | 1 | Project scope | Human | Need | `prd.md` change on `design/<project>`, Linear project with milestones | |
-| 2 | System design | Design session | `prd.md` change | Design branch, updated system design docs, design PR stating the decision | |
-| 3 | Subsystem spec | Implementation session | Design branch | `work/<project>` branch, `docs/spec.md` | |
+| 2 | System design | Design session, then System designer | `prd.md` change | Design branch, updated system design docs, draft design PR stating the decision, marked ready for review by the System designer (the approval); developers choose a code repo for each new subsystem | System designer |
+| 3 | Subsystem spec | Implementation session | Approved design branch | `work/<project>` branch, `docs/spec.md` | |
 | 4 | Implementation plan | Implementation session | `docs/spec.md` | `docs/subsystem-design.md`, `docs/plan.md` | |
 | 5 | Verify plan | Reviewer | Spec, plan, design, `prd.md` | `.pipeline/verify-report.md` with deviations | Must pass |
 | 6 | Green light | Human | Verify report | Plan `status: approved`, or revise | Human |
@@ -33,8 +37,8 @@ The system design repo is the single source of truth. Code repos implement again
 | 8 | Verify on simulation | Implementation session | Code, project ACs, regression tests | `.pipeline/test-report.md` | |
 | 9 | Verify on real scenario | Human and implementation session | Code, project ACs | `.pipeline/test-report.md` | |
 | 10 | Review diff | Human | Diff and reports | Go, or back to step 7 | Human |
-| 11 | Findings sync | Implementation session | Findings archive | Design PR suggestions (decided), issues or known issues (open) | |
-| 12 | Apply design suggestions | Human | Design PR suggestions | Design branch updated; `/pipeline:spec` rerun | Human |
+| 11 | Findings check | Implementation session | Findings archive, finding issues | Every design finding issue decided; open local findings reported as issues or known issues | |
+| 12 | Take design update | Implementation session | Design branch head | Submodule at the design branch head, `/pipeline:spec` rerun, plan refreshed | |
 | 13 | Conformance check | Reviewer | Code, spec, updated design, findings | `.pipeline/conformance-report.md` | Must pass |
 | 14 | Open code PR | Implementation session | Go, conformance pass | Code PR linked to Linear | |
 | 15 | Confirm merge (once per project) | Human | Design PR, every affected subsystem's code PR | Explicit confirmation | Human: every affected subsystem is at step 14 and its conformance report checked the current design branch head |
@@ -56,7 +60,7 @@ Pushing the work branch is not a PR. Nothing reaches main until step 17.
 
 ### Merging a project
 
-One design PR serves every affected subsystem, so it merges once: after every subsystem in its "Affected subsystems" checklist has an open code PR with a passing conformance report against the current design branch head. A subsystem that finishes early waits with its code PR open. If the design branch moves after a subsystem's conformance check (for example, another subsystem's cross-system decision was applied), that subsystem reruns `/pipeline:spec` and `/pipeline:verify-design` before the gate.
+One design PR serves every affected subsystem, so it merges once: after every subsystem in its "Affected subsystems" checklist has an open code PR with a passing conformance report against the current design branch head. A subsystem that finishes early waits with its code PR open. If the design branch moves after a subsystem's conformance check (for example, another subsystem's design finding was approved), that subsystem takes the update (step 12) and reruns `/pipeline:verify-design` before the gate.
 
 ## Findings
 
@@ -79,29 +83,35 @@ A clone checks out only one branch and a worktree is local to each machine, so a
 
 Every finding is classified when it is raised:
 
-| Scope | Means | Path to the system design |
-|---|---|---|
-| `local` | Only this subsystem's behaviour is affected. | Batched. Synced to the system design at step 11, before the PR. |
-| `cross-system` | It touches an interface (`DF-`), a shared constraint (`CON-`), a component another subsystem owns, or another subsystem's acceptance criteria. | Immediately. Build on the affected task waits until the system design is updated, so every subsystem complies. |
+| Scope | Means | Decided by | Where |
+|---|---|---|---|
+| `local` | Only this repo's internals are affected; the system design stays as it is. | Product management, in the code repo session | Findings archive; listed in the code PR |
+| `design` | The fix changes a system design doc: an interface (`DF-`), a constraint (`CON-`), a component, a user flow or an AC, in any subsystem. | System designer, on the finding's issue. If the change touches `prd.md` (goal, scope or AC), product management commits that part. | Findings archive and one issue in the design repo (labels `finding`, `project:<project>`) |
 
 ### Lifecycle
 
 | Status | Set by | Means |
 |---|---|---|
-| `open` | `/pipeline:finding` | Raised, waiting for a human decision. |
-| `decided` | Human | Decision written in the finding. |
-| `synced` | `/pipeline:findings-sync` | Sent to the design PR as a suggestion, or reported as an issue or known issue. |
+| `open` | `/pipeline:finding` | Raised and waiting for a decision. A `design` finding already has its issue. A reopened issue sets it back to `open`. |
+| `decided` | Human: product management in the repo (local), or a design commit or issue closure (design); recorded by `/pipeline:finding` or `/pipeline:findings-sync` | Decision written in the finding. |
+| `synced` | `/pipeline:findings-sync` (step 11) | Still open at the end, reported as a design repo issue or a known issue. |
 | `applied` | `/pipeline:spec` | The decision is on the design branch and in this repo's spec. |
-| `closed` | `/pipeline:merge` | The design PR with the decision is merged. |
+| `closed` | `/pipeline:merge`, or `/pipeline:findings-sync` for a `not planned` issue | The design PR with the decision is merged, or the System designer skipped it. |
 
 ### Flow
 
-1. The agent raises the finding and pauses the affected task.
-2. You decide and write the decision in the finding.
-3. **Local finding:** the build continues and implements the decision. The decision reaches the system design at step 11.
-4. **Cross-system finding:** run `/pipeline:findings-sync` now, apply the suggestion on the design PR, rerun `/pipeline:spec`, then continue the build. Other subsystems are warned at session start that the system design moved and rerun their spec.
-5. **At step 11**, every decided finding becomes a suggestion on the design PR. Every open finding becomes either a GitHub issue in the design repo or a known issue in the code PR description; you choose per finding. A design repo issue is resolved by a later project, that is, a `prd.md` change.
-6. **At step 13**, the reviewer checks that the code matches the updated design and that every decision is in it.
+1. The agent raises the finding and pauses the affected task. Other tasks may continue.
+2. **Local finding:** product management decides in the session. The build implements the decision; the code PR lists it.
+3. **Design finding:** the agent opens an issue in the design repo right away: problem, evidence and a suggested design change, labelled `finding` and `project:<project>`, assigned to the System designer, who is @mentioned. The System designer decides in one of three ways:
+   - **Design change:** a commit on the design branch that references the issue (`... (#12)`), applying the suggestion or covering the gap another way. If it changes `prd.md`, product management commits that part. Each such commit is a new design update.
+   - **Duplicate:** close the issue as `duplicate` of the original; the finding follows the original.
+   - **Skip:** close the issue as `not planned` with the reason; the task follows the design as it is.
+4. `/pipeline:findings-sync` reads the issue state and records the decision in the finding.
+5. **Design updates:** each code repo takes an update (step 12) when its progress allows. A task blocked by a design finding takes the update before it continues. Every repo is on the final design head before the merge gate (step 15). When a repo takes an update, `/pipeline:spec` closes each of its open finding issues that a commit in the new design version references, as completed with the SHA, and marks the finding `applied`.
+6. **At step 11**, every design finding issue must be decided. Every open local finding becomes either a design repo issue or a known issue in the code PR; you choose per finding. A design repo issue is resolved by a later project.
+7. **At step 13**, the reviewer checks that the code matches the design and that every decision is in it.
+
+The same gap raised by several repos becomes several issues; the System designer decides one and closes the others as duplicates. System-level results that span subsystems (for example a real test at step 9) are raised as design findings.
 
 ## Acceptance criteria per project
 
@@ -135,12 +145,15 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 
 ## Rules
 
-- System design docs hold no code and no history. Decisions live in design PR descriptions and comments.
+- System design docs hold no code and no history. Decisions live in design PR descriptions, design commits and finding issues.
 - Every project starts with a change to `prd.md`; a design branch without one is not a project.
 - New IDs take the next number free on design main and on every open `design/*` branch. IDs are never renumbered or reused; removed ones are marked retired.
-- Interfaces are defined only in `dataflow.md`. A spec that needs a new or changed interface raises a cross-system finding.
+- Interfaces are defined only in `dataflow.md`. A spec or plan that needs a new or changed interface raises a design finding; a plan deviation never changes the design.
 - The `design/` submodule is read-only in code repos. A hook enforces this.
 - Code repos work only on `work/<project>`. Commit and push there freely; never push to main. Main changes only by the squash merge at step 17.
-- Code is built only from a plan with `status: approved`, and never past an `open` finding or an unapplied cross-system decision.
-- Every decision reaches the system design before the code PR opens.
+- Code repos start only from an approved system design: the design PR is out of draft. Only the System designer marks it ready for review.
+- Only the System designer and product management have write access to the design repo.
+- Code is built only from a plan with `status: approved`, and never past an `open` finding or a design decision this repo has not taken as a design update.
+- Every design decision reaches the system design before the code PR opens.
+- `prd.md` changes only by product management's own commit.
 - The design PR merges once per project, after every affected subsystem's code PR is open with a passing conformance check, and before any code PR merges.

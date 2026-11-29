@@ -1,41 +1,48 @@
 ---
-description: Step 11 of the pipeline, and immediately after a cross-system finding is decided. Turn decided findings into suggestions on the design PR and report open ones as design repo issues or known issues. Run in a code repo.
+description: Read the state of this repo's design finding issues into the findings archive, at any time; and at step 11, check that every design finding is decided and report open local findings as design repo issues or known issues. Run in a code repo.
 argument-hint: [F-xxx | all]
 disable-model-invocation: true
-allowed-tools: Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(gh pr *) Bash(gh issue *) Bash(gh api *)
+allowed-tools: Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(gh issue *) Bash(gh api *)
 ---
 
-Run in a **code repo**. You never edit the design repo's files. You propose; the human applies.
+Run in a **code repo**. You never edit the design repo's files and never decide anything. Only design-branch commits and issue closures by a design repo writer decide; comments decide nothing.
 
 Scope: $ARGUMENTS (empty or `all` = every finding of this project; `F-xxx` = that finding only).
 
 ## 1. Collect
 
 1. Run `${CLAUDE_PLUGIN_ROOT}/scripts/attach-findings.sh`. If it reports `unreachable`, stop and tell the human.
-2. Project = `design_branch` in `docs/spec.md` without the `design/` prefix. Read every finding in `.pipeline/findings/<project>/` in scope. Skip `synced`, `applied` and `closed`.
-3. Find the design repo and PR: `git -C design remote get-url origin`, then `gh pr list -R <design-repo> --head <design_branch> --json number,url`. No PR: stop and tell the human to run `/pipeline:design <project>` first.
+2. Project = `design_branch` in `docs/spec.md` without the `design/` prefix. Read every finding in `.pipeline/findings/<project>/` in scope. Skip `synced` and `closed`.
+3. Design repo = `git -C design remote get-url origin`. Run `git -C design fetch -q origin`.
 
-## 2. Decided findings → design suggestions
+## 2. Design findings: read issue state
 
-For each `decided` finding:
+For each finding with scope `design` (issue = `synced_to`; if there is none yet, open it as `/pipeline:finding` step 3 does and go to the next):
 
-1. Work out the exact design change the decision needs: which file in `design/`, which section or table, the new text. Keep to the design repo's rules: no code, no history, cite IDs. Write it under Design change in the finding.
-2. Post it on the design PR, starting the comment with `[<repo>#F-xxx] decided: <option>` and one line of reason:
-   - If the lines to change are in the PR's diff: a review comment with a GitHub `suggestion` block (`gh api repos/<design-repo>/pulls/<n>/comments` with `path`, `line`, `side: RIGHT`, `commit_id`), so the human can commit it in one click.
-   - Otherwise: a PR comment with the file, section and proposed text, for the human to apply or hand to `/pipeline:design <project>`.
-3. Set `status: synced` and `synced_to: <comment URL>`.
+Read the issue: `gh issue view <url> --json state,stateReason,closedBy`. A closure counts only if `closedBy` has write access to the design repo (`gh api repos/<owner>/<repo>/collaborators/<login>/permission` reports `write`, `maintain` or `admin`), or if it is this repo's own completed closure made by `/pipeline:spec`.
 
-## 3. Open findings → issues or known issues
+| Issue state | Finding becomes |
+|---|---|
+| Open, and a commit on the design branch references it (`git -C design log origin/<design_branch> --grep '#<number>\b'`) | `decided`. Write under Decision: the commit SHA, its author and what the design now says. If the Suggestion changes `prd.md`, a commit to `prd.md` must reference the issue too; until then it stays `open`. |
+| Open, no such commit | stays `open`; list it as waiting for the System designer |
+| Closed as `duplicate` by a writer | `decided`: "duplicate of #<original>", with the reason. It follows the original issue: its task waits until the original is decided and in this repo's design version. |
+| Closed as `not planned` by a writer | `closed`, with the reason under Decision. The task follows the design as it is. If the reason says it is an implementation choice, set scope `local` and status `open`, and ask product management to decide it. |
+| Closed as completed by `/pipeline:spec` | already `applied`; nothing to do |
+| Closed by someone without write access | does not count: treat it as open and tell the human |
+| Reopened, while the finding is `decided` or `applied` | back to `open`; tell the human which task pauses again |
 
-For each `open` finding, show the human its summary and ask: **design repo issue** or **known issue**?
+## 3. Step 11 only: the findings check
 
-- Issue: `gh issue create -R <design-repo> --title "[<repo>#F-xxx] <title>" --body <finding content> --label finding`. Set `synced_to: <issue URL>`.
-- Known issue: set `synced_to: known issue in code PR`. `/pipeline:pr` lists it in the PR description.
+Run this part when the human asks for step 11 (implementation is done).
 
-Set `status: synced`. Ask in one message for all open findings, not one at a time.
+- Every `design` finding must be `decided`, `applied` or `closed`. If any is `open`, stop: list them with their issue links; they wait for the System designer.
+- For each `open` **local** finding, show the human its summary and ask: **design repo issue** or **known issue**? Ask in one message for all of them.
+  - Issue: `gh issue create -R <design-repo> --title "[<repo>#F-xxx] <title>" --body <finding content> --label finding`. Set `synced_to: <issue URL>`.
+  - Known issue: set `synced_to: known issue in code PR`. `/pipeline:pr` lists it in the PR description.
+  - Set `status: synced`.
 
 ## 4. Record and report
 
 1. Commit and push the archive: `git -C .pipeline/findings commit -am "Sync <project> findings"`, then push.
-2. Report a table: finding, scope, status, where it went.
-3. Tell the human what's next: apply the suggestions on the design PR, then run `/pipeline:spec <subsystem> <design_branch>` here. That run marks applied findings `applied`.
+2. Report a table: finding, scope, status, issue.
+3. Tell the human what's next: a `decided` design finding reaches this repo when it takes the design update (`/pipeline:spec <subsystem> <design_branch>`, step 12), now or when progress allows; a task blocked by it takes it first. That run marks it `applied` and closes its issue.

@@ -2,8 +2,18 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
-## Unreleased
+## 0.3.0 — 2026-11-28
 
+Fixes from the HomeHub simulation ([report](simulations/home-mvp/REPORT.md), [gaps](simulations/home-mvp/GAPS.md)).
+
+- New human roles: **System designer** owns the system design, approves it at the end of step 2 by marking the draft design PR ready for review (code repos start only after that) and decides design findings; **developers** choose and name the code repos after the design is approved. Product management keeps `prd.md` and approves any change to it.
+- Findings are `local` or `design`. A design finding becomes an issue in the design repo right away (labels `finding`, `project:<project>`, assigned to the System designer) with a suggested change. The System designer decides with a design-branch commit that references the issue, or by closing it as `duplicate` or `not planned`; comments decide nothing. Taking a design update closes the repo's referenced issues as completed with the SHA; a reopened issue reopens the finding. Approved changes are design updates that each code repo takes when its progress allows (step 12, now "Take design update"); a blocked task takes it first, and every repo is on the final design head before the merge gate. Step 11 is now a findings check. `/pipeline:findings-sync` reads the issue state. The design PR lists its project's finding issues.
+- A plan deviation never changes the system design; anything that would is a design finding. Verify-plan checks it.
+- Design docs name components with the ID beside them (Hub gateway `CMP-005`). `components.md` opens with a containment diagram, `userflow.md` and `dataflow.md` with one sequence diagram each; tables stay the contract.
+- `/pipeline:design` offers a flow trace to the System designer; `/pipeline:spec` records every finding it finds before stopping and refreshes the plan after a design update.
+- Code repos are created after the first system design is approved (README setup).
+- Roles are set by GitHub access: only the System designer and product management have write access to the design repo. A design decision is a design-branch commit that references the finding's issue, or an issue closure by a design repo writer. Agents never commit a decision or close an issue on their own judgment. The design repo `CLAUDE.md` names the System designer and product management handles.
+- Diagram labels for steps 2, 11 and 12 updated.
 - `prd.md` describes the product; each project is a new update to it, handed to the development teams. Terms (product, project, milestone) defined in [PIPELINE.md](PIPELINE.md#terms). Milestones move to the Linear project and the design PR. Specs split project ACs (must pass in sim and real) from regression ACs (automated tests stay green). New IDs are allocated across main and all open design branches.
 - Terminology: "System design" for the design repo, "Subsystem design" and "Subsystem spec" for code repos. `docs/detailed-design.md` is now `docs/subsystem-design.md`.
 - Diagram updated to the 17 steps.

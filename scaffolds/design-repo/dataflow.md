@@ -4,9 +4,17 @@ What moves between components. This is the only place interfaces are defined. Sp
 
 ## Overview
 
-<One paragraph or a table of the main flows, citing DF IDs.>
+Every interface as a labelled arrow between components, by name with the ID beside it. The sections below are the contract for each one.
 
-## DF-001: <producer CMP-xxx> → <consumer CMP-xxx>
+```mermaid
+sequenceDiagram
+  participant A as Component name CMP-001
+  participant B as Component name CMP-002
+  A->>B: What moves (DF-001)
+  B-->>A: Reply or report (DF-002)
+```
+
+## DF-001: <Producer name> `CMP-xxx` → <Consumer name> `CMP-xxx`
 
 - **Version:** 1
 - **Transport:** <BLE / HTTP / MQTT / function call / ...>
