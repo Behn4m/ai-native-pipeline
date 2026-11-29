@@ -21,6 +21,8 @@ The system design repo is the single source of truth. Code repos implement again
 | Implementation session (agent, one per code repo) | Code repo | Writes the subsystem spec, plan and code. Reads design through the `design/` submodule only. Raises findings; posts design findings to the design PR with a suggestion. |
 | Reviewer (independent subagent) | Code repo | Checks the plan (step 5) and the finished code (step 13) against the system design. Never saw them being written. |
 
+GitHub access decides who holds a human role. Only the System designer and product management have write access to the design repo; developers have read access and comment on design PRs. A design decision is a commit on the design branch that cites the finding; since only those two can push there, the commit is the authority. Replies on the PR are discussion only. Agents never approve or commit a decision in a human's name. Design sessions run under a design repo writer's account.
+
 ## Steps
 
 | # | Step | Owner | Input | Output | Gate |
@@ -100,8 +102,8 @@ Every finding is classified when it is raised:
 
 1. The agent raises the finding and pauses the affected task. Other tasks may continue.
 2. **Local finding:** product management decides in the session. The build implements the decision; the code PR lists it.
-3. **Design finding:** the agent posts it right away as a review on the design PR, with a suggestion: the design change that would cover the gap. The System designer approves it, or rejects it and covers the gap another way. If it changes `prd.md`, product management approves too. The approved change is committed to the design branch, which is a new design update.
-4. `/pipeline:findings-sync` reads the decision from the design PR into the finding.
+3. **Design finding:** the agent posts it right away as a review on the design PR, with a suggestion: the design change that would cover the gap. The System designer decides by committing to the design branch: the suggestion, or another way to cover the gap. The commit message cites the finding (`<repo>#F-xxx`). If it changes `prd.md`, product management commits that part. Each such commit is a new design update.
+4. `/pipeline:findings-sync` finds the commit that cites the finding and records it as the decision.
 5. **Design updates:** each code repo takes an update (step 12) when its progress allows. A task blocked by a design finding takes the update before it continues. Every repo is on the final design head before the merge gate (step 15).
 6. **At step 11**, every design finding must be decided. Every open local finding becomes either a design repo issue or a known issue in the code PR; you choose per finding. A design repo issue is resolved by a later project.
 7. **At step 13**, the reviewer checks that the code matches the design and that every decision is in it.
@@ -146,7 +148,8 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 - Interfaces are defined only in `dataflow.md`. A spec or plan that needs a new or changed interface raises a design finding; a plan deviation never changes the design.
 - The `design/` submodule is read-only in code repos. A hook enforces this.
 - Code repos work only on `work/<project>`. Commit and push there freely; never push to main. Main changes only by the squash merge at step 17.
-- Code repos start only from a system design the System designer approved.
+- Code repos start only from a system design the System designer approved, by their own review or comment on the design PR.
+- Only the System designer and product management have write access to the design repo.
 - Code is built only from a plan with `status: approved`, and never past an `open` finding or a design decision this repo has not taken as a design update.
 - Every design decision reaches the system design before the code PR opens.
 - `prd.md` changes only with product management's approval.

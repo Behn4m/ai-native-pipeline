@@ -60,6 +60,13 @@ Pipeline gaps found in the [simulation](REPORT.md), with the decision taken in t
 - **Decision:** a finding whose suggestion touches `prd.md` (goal, scope, AC) needs **product management's** approval on the design PR as well as the System designer's.
 - **Changed:** PIPELINE.md finding flow, finding skill.
 
+### G19 (high, found in the review): roles were not bound to people
+
+- **Sample:** after the fixes above, an approval was a comment starting `[system-designer] approved`, and the design skill posted it "in their name". Anyone, the agent included, could write it.
+- **Effect:** every human gate on the design could be passed without the human.
+- **Decision:** GitHub access decides the role. Only the System designer and product management have write access to the design repo (which holds `prd.md` and the system design); developers have read access and comment on design PRs. A design decision is a commit on the design branch that cites the finding, so only those two can make one; replies are discussion only. Agents never approve or commit for a human.
+- **Changed:** README setup (access and protected main), PIPELINE.md roles and rules, design skill (no approval on someone's behalf), spec and findings-sync skills check the author's permission, design PR template.
+
 ## Not yet reviewed (low)
 
 | Gap | Step | Gap | Suggested fix |

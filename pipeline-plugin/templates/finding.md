@@ -42,4 +42,4 @@ synced_to: <design PR review link / design repo issue / known issue in code PR>
 
 ## Decision
 
-<Local: product management's choice. Design: the System designer's decision on the design PR (suggestion approved, or the other way the gap is covered), plus product management's approval if prd.md changes. Then set status: decided.>
+<Local: product management's choice. Design: the design-branch commit that cites this finding (SHA, author, what the design now says), plus product management's commit if prd.md changes. Then set status: decided.>

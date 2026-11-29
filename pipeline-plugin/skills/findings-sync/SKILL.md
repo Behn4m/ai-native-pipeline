@@ -19,9 +19,10 @@ Scope: $ARGUMENTS (empty or `all` = every finding of this project; `F-xxx` = tha
 
 For each `open` finding with scope `design`:
 
-1. Read its thread on the design PR (`synced_to`). If it has no thread, post it as `/pipeline:finding` step 3 does, and skip to the next.
-2. If the System designer decided (approved the suggestion, committed it, or wrote another way to cover the gap), and product management approved when the suggestion changes `prd.md`: write the decision under Decision, quoting the design text now on the design branch, and set `status: decided`.
-3. If not decided yet, leave it `open` and list it as waiting.
+1. If it has no thread on the design PR (`synced_to` empty), post it as `/pipeline:finding` step 3 does, and skip to the next.
+2. The decision is a **commit on the design branch** that cites the finding (`git -C design fetch -q origin && git -C design log origin/<design_branch> --grep '<repo>#F-xxx'`). Only the System designer and product management can push there, so the commit itself is the decision; replies on the PR are discussion only. It may apply the suggestion or cover the gap another way.
+3. If there is such a commit: write the decision under Decision (what the design now says, the commit SHA and author) and set `status: decided`. A suggestion that changes `prd.md` needs a commit to `prd.md` by product management.
+4. If there is none, leave it `open` and list it as waiting.
 
 ## 3. Step 11 only: the findings check
 

@@ -59,6 +59,7 @@ Type `/pipeline:` to check that the skills are listed.
 2. Copy everything from `scaffolds/design-repo/` into it.
 3. Fill the `<placeholders>` in `CLAUDE.md`.
 4. Fill `prd.md` with the product as it stands (or leave it empty for a new product) and commit to `main`. From then on, each project is a new update to `prd.md`, handed to the development teams.
+5. Set access on GitHub: **write** only for the System designer and product management; **read** for developers (enough to comment and review on design PRs). Protect `main`: changes only through a PR. Write access is how the pipeline knows who holds those roles.
 
 ### 3. Create a code repo (once per subsystem)
 

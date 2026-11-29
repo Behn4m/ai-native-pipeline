@@ -12,6 +12,7 @@ Fixes from the HomeHub simulation ([report](simulations/home-mvp/REPORT.md), [ga
 - Design docs name components with the ID beside them (Hub gateway `CMP-005`). `components.md` opens with a containment diagram, `userflow.md` and `dataflow.md` with one sequence diagram each; tables stay the contract.
 - `/pipeline:design` offers a flow trace to the System designer; `/pipeline:spec` records every finding it finds before stopping and refreshes the plan after a design update.
 - Code repos are created after the first system design is approved (README setup).
+- Roles are set by GitHub access: only the System designer and product management have write access to the design repo. A design decision is a commit on the design branch that cites the finding; replies on the PR are discussion only. Agents never approve or commit a decision in a human's name.
 - Diagram labels for steps 2, 11 and 12 updated.
 - `prd.md` describes the product; each project is a new update to it, handed to the development teams. Terms (product, project, milestone) defined in [PIPELINE.md](PIPELINE.md#terms). Milestones move to the Linear project and the design PR. Specs split project ACs (must pass in sim and real) from regression ACs (automated tests stay green). New IDs are allocated across main and all open design branches.
 - Terminology: "System design" for the design repo, "Subsystem design" and "Subsystem spec" for code repos. `docs/detailed-design.md` is now `docs/subsystem-design.md`.

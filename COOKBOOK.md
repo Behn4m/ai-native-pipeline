@@ -38,8 +38,8 @@ The agent raises it with `/pipeline:finding`, writes it to the findings archive 
 **Design finding** (covering it changes a system design doc):
 
 1. The agent posts it right away as a review on the design PR, with a suggested design change. Duplicates from other repos join the same thread.
-2. The System designer approves the suggestion (commit it on GitHub, or ask `/pipeline:design <project>` to commit it), or rejects it and covers the gap another way. If it changes `prd.md`, product management approves too.
-3. In the code repo, `/pipeline:findings-sync` records the decision.
+2. The System designer decides by committing to the design branch, with the finding in the commit message (`<repo>#F-xxx`): commit the suggestion on GitHub, or write another way to cover the gap (or have their `/pipeline:design <project>` session commit it). A `prd.md` change is committed by product management. A reply on the PR does not count.
+3. In the code repo, `/pipeline:findings-sync` finds that commit and records the decision.
 4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied`, and the plan is refreshed.
 5. Other code repos see "design update" at session start and take it when their progress allows; all take it before the merge gate.
 
