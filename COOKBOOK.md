@@ -9,7 +9,7 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 | # | Who | Where | Do |
 |---|---|---|---|
 | 1 | You | Linear + design repo | Create the Linear project and its milestones from `linear/project-template.md`. On branch `design/<project>`, change `prd.md`: add or change `AC-` IDs (next free ID; retire, never renumber). |
-| 2 | Design session, then System designer | Design repo | `/pipeline:design <project>` → design PR opened. The System designer reviews it (optionally with the flow trace) and approves; the session posts `[system-designer] approved`. Developers choose the code repo for any new subsystem. |
+| 2 | Design session, then System designer | Design repo | `/pipeline:design <project>` → draft design PR. The System designer reviews it (optionally with the flow trace) and approves by marking it **ready for review**. Developers choose the code repo for any new subsystem. |
 | 3 | Code session | Each affected code repo | `/pipeline:spec <subsystem> design/<project>` → `docs/spec.md` on branch `work/<project>` (stops if the design is not approved) |
 | 4 | Code session | Code repo | `/pipeline:plan <linear-issue>` → `docs/plan.md`, `docs/subsystem-design.md` |
 | 5 | Reviewer subagent | Code repo | `/pipeline:verify-plan` → `.pipeline/verify-report.md` |

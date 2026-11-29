@@ -23,7 +23,7 @@ The submodule was fetched and checked out at `$branch` before this skill loaded.
 
 ## Steps
 
-0. Confirm the System designer approved this design: the design PR for `$branch` (found from `git -C design remote get-url origin`) has an approving review or a comment starting `[system-designer] approved` (`gh pr view <url> --json reviews,comments`), written by a user with write access to the design repo (`gh api repos/<owner>/<repo>/collaborators/<login>/permission` reports `write`, `maintain` or `admin`). If not, stop: code repos start only from an approved design.
+0. Confirm the System designer approved this design: the design PR for `$branch` (find it with `git -C design remote get-url origin`, then `gh pr list -R <design-repo> --head $branch --json number,url,isDraft`) is open and **not a draft**. A draft design PR is not approved: stop, code repos start only from an approved design.
 1. Create or switch to branch `work/<project>` (project = `$branch` without `design/`), from the code repo's main if new.
 2. Record the commit above as `design_sha` and `$branch` as `design_branch` in the spec header.
 3. Read `design/CLAUDE.md`, then the changes above, then every system design doc that touches subsystem $subsystem.

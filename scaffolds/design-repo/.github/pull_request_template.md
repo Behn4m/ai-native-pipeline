@@ -5,7 +5,7 @@ This description is the permanent record of the decision. System design docs hol
 **Linear project:** <link>
 **PRD change:** <what this project adds or changes in `prd.md`, citing AC IDs>
 **Design findings:** <this project's finding issues (label `project:<project>`): #n, #n, or none>
-**System designer approval:** <their approving review or `[system-designer] approved @ sha` comment, from their own account; code repos start only after it>
+**System designer approval:** this PR stays a draft until the System designer marks it ready for review; code repos start only after that.
 
 ### Milestones
 

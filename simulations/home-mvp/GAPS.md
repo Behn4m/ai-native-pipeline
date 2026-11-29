@@ -8,8 +8,8 @@ Pipeline gaps found in the [simulation](REPORT.md), with the decision taken in t
 
 - **Sample:** step 2's self-check passed (every component had an owner, every interface its fields), yet UF-003 shows a claim code no interface carries, and `GET /devices` returns a list no interface sends. Both surfaced at step 3 in two repos. Step 1 scope also passed by silence.
 - **Effect:** each hole cost a finding cycle in every affected repo; the most important document of the project had no approval before code repos started.
-- **Decision:** new human role **System designer**. They own the system design and approve it at the end of step 2, before any code repo starts. They may use AI tools (for example a flow trace: every user-flow step's data carried by a named interface). Approval is recorded on the design PR.
-- **Changed:** PIPELINE.md roles and step 2 gate; `/pipeline:design` ends by asking for approval and offers the flow trace; `/pipeline:spec` stops until the design is approved.
+- **Decision:** new human role **System designer**. They own the system design and approve it at the end of step 2, before any code repo starts. They may use AI tools (for example a flow trace: every user-flow step's data carried by a named interface). They approve by marking the draft design PR ready for review; a draft is not approved.
+- **Changed:** PIPELINE.md roles and step 2 gate; `/pipeline:design` ends by asking for approval and offers the flow trace; `/pipeline:spec` stops while the design PR is a draft.
 
 ### G12 (high) + G7, G14, G17: design findings had no single home and no clear timing
 

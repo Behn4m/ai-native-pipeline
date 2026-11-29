@@ -15,7 +15,7 @@ The system design repo is the single source of truth. Code repos implement again
 | Role | Where | Does |
 |---|---|---|
 | Product management (human) | Linear, design repo | Scopes the project and owns `prd.md`. Commits any change to `prd.md`, including the `prd.md` part of a design finding (referencing its issue); decides local findings; gives green light, confirms merges. |
-| System designer (human) | Design repo | Owns the system design. Approves it at the end of step 2, before any code repo starts. Decides design finding issues: commits the design change, or closes the issue as duplicate or not planned. May use AI tools for any check. |
+| System designer (human) | Design repo | Owns the system design. Approves it at the end of step 2 by marking the draft design PR ready for review, before any code repo starts. Decides design finding issues: commits the design change, or closes the issue as duplicate or not planned. May use AI tools for any check. |
 | Developers (human) | Code repos | Decide which code repos the subsystems need and name them (after step 2). Run the implementation sessions and choose when each repo takes a design update. May use AI tools. |
 | Design session (agent) | Design repo | The only agent that edits system design docs. Writes the system design and commits changes the System designer approved. |
 | Implementation session (agent, one per code repo) | Code repo | Writes the subsystem spec, plan and code. Reads design through the `design/` submodule only. Raises findings; opens an issue in the design repo for each design finding, with a suggestion. |
@@ -28,7 +28,7 @@ GitHub access decides who holds a human role. Only the System designer and produ
 | # | Step | Owner | Input | Output | Gate |
 |---|---|---|---|---|---|
 | 1 | Project scope | Human | Need | `prd.md` change on `design/<project>`, Linear project with milestones | |
-| 2 | System design | Design session, then System designer | `prd.md` change | Design branch, updated system design docs, design PR stating the decision, System designer approval on the PR; developers choose a code repo for each new subsystem | System designer |
+| 2 | System design | Design session, then System designer | `prd.md` change | Design branch, updated system design docs, draft design PR stating the decision, marked ready for review by the System designer (the approval); developers choose a code repo for each new subsystem | System designer |
 | 3 | Subsystem spec | Implementation session | Approved design branch | `work/<project>` branch, `docs/spec.md` | |
 | 4 | Implementation plan | Implementation session | `docs/spec.md` | `docs/subsystem-design.md`, `docs/plan.md` | |
 | 5 | Verify plan | Reviewer | Spec, plan, design, `prd.md` | `.pipeline/verify-report.md` with deviations | Must pass |
@@ -151,7 +151,7 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 - Interfaces are defined only in `dataflow.md`. A spec or plan that needs a new or changed interface raises a design finding; a plan deviation never changes the design.
 - The `design/` submodule is read-only in code repos. A hook enforces this.
 - Code repos work only on `work/<project>`. Commit and push there freely; never push to main. Main changes only by the squash merge at step 17.
-- Code repos start only from a system design the System designer approved, by their own review or comment on the design PR.
+- Code repos start only from an approved system design: the design PR is out of draft. Only the System designer marks it ready for review.
 - Only the System designer and product management have write access to the design repo.
 - Code is built only from a plan with `status: approved`, and never past an `open` finding or a design decision this repo has not taken as a design update.
 - Every design decision reaches the system design before the code PR opens.
