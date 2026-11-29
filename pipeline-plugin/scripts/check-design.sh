@@ -34,7 +34,7 @@ dir="$root/.pipeline/findings/$project"
 if [ -d "$dir" ]; then
   open=$(grep -l '^status:[[:space:]]*open' "$dir"/F-*.md 2>/dev/null | xargs -r -n1 basename -s .md | tr '\n' ' ')
   waiting=$(grep -l '^scope:[[:space:]]*design' "$dir"/F-*.md 2>/dev/null | xargs -r grep -l -E '^status:[[:space:]]*decided' 2>/dev/null | xargs -r -n1 basename -s .md | tr '\n' ' ')
-  [ -n "$open" ] && echo "Pipeline: open findings waiting for a decision (design findings: on the design PR): $open"
+  [ -n "$open" ] && echo "Pipeline: open findings waiting for a decision (design findings: issues in the design repo): $open"
   [ -n "$waiting" ] && echo "Pipeline: design decisions this repo has not taken as a design update yet: $waiting"
 fi
 exit 0

@@ -25,7 +25,7 @@ Regression suite: <pass / fail>
 
 | Finding | Scope | Decision | Design record |
 |---|---|---|---|
-| <repo>#F-xxx | local / design | <option> | <design PR review or issue link> |
+| <repo>#F-xxx | local / design | <option> | <design repo issue link, or "local"> |
 
 ## Known issues
 

@@ -15,8 +15,8 @@ Pipeline gaps found in the [simulation](REPORT.md), with the decision taken in t
 
 - **Sample:** the claim-code gap was raised in both repos; the 3.7 s system-level result was filed in one repo arbitrarily; after the design changed, plans still cited finding text and the old design version.
 - **Effect:** duplicates, findings tracked across another repo's archive, and repos building interfaces from finding text instead of `dataflow.md`.
-- **Decision:** a finding that touches the system design is posted **right away as a review on the design PR**, with a suggestion for how the gap is covered. The affected work waits. The System designer approves the suggestion, or rejects it and covers the gap another way; the approved change is committed to the design branch as a design update. Each code repo **takes the update when its progress allows**; a task blocked by the finding takes it first, and every repo is on the final design head before the merge gate. **Local** findings (one repo's internals) stay in the repo, are decided by product management and listed in the code PR.
-- **Changed:** finding scopes are `local` / `design`; `/pipeline:finding` posts design findings to the design PR; `/pipeline:findings-sync` reads decisions back and runs the step 11 check; step 12 is "take design update"; session-start hook wording; build and spec skills.
+- **Decision:** a finding that touches the system design becomes **an issue in the design repo right away**, with the problem, evidence and a suggested change, assigned to the System designer. The affected work waits. The System designer decides with a design-branch commit that references the issue (the suggestion or another way to cover the gap), or closes the issue as `duplicate` or `not planned`; comments decide nothing. Each design commit is a design update. Each code repo **takes the update when its progress allows**; a task blocked by the finding takes it first, and every repo is on the final design head before the merge gate. **Local** findings (one repo's internals) stay in the repo, are decided by product management and listed in the code PR.
+- **Changed:** finding scopes are `local` / `design`; `/pipeline:finding` opens the issue; `/pipeline:findings-sync` reads issue state and runs the step 11 check; `/pipeline:spec` (step 12, "take design update") marks findings applied and closes their issues as completed with the SHA; a reopened issue reopens the finding; the design PR lists its project's finding issues; session-start hook wording.
 
 ### G2: code repos were set up before their components existed
 
@@ -57,14 +57,14 @@ Pipeline gaps found in the [simulation](REPORT.md), with the decision taken in t
 
 - **Sample:** hub#F-002 moved the prd goal and AC-004 from 3 s to 4 s through the design path only.
 - **Effect:** the System designer could change a product promise while fixing a design problem.
-- **Decision:** a finding whose suggestion touches `prd.md` (goal, scope, AC) needs **product management's** approval on the design PR as well as the System designer's.
+- **Decision:** a finding whose change touches `prd.md` (goal, scope, AC) is decided only when **product management** commits that part to the design branch, referencing the finding's issue, as well as the System designer's design commit.
 - **Changed:** PIPELINE.md finding flow, finding skill.
 
 ### G19 (high, found in the review): roles were not bound to people
 
 - **Sample:** after the fixes above, an approval was a comment starting `[system-designer] approved`, and the design skill posted it "in their name". Anyone, the agent included, could write it.
 - **Effect:** every human gate on the design could be passed without the human.
-- **Decision:** GitHub access decides the role. Only the System designer and product management have write access to the design repo (which holds `prd.md` and the system design); developers have read access and comment on design PRs. A design decision is a commit on the design branch that cites the finding, so only those two can make one; replies are discussion only. Agents never approve or commit for a human.
+- **Decision:** GitHub access decides the role. Only the System designer and product management have write access to the design repo (which holds `prd.md` and the system design); developers have read access and comment on design PRs. A design decision is a design-branch commit that references the finding's issue, or an issue closure by a design repo writer; comments decide nothing. Agents never commit a decision or close an issue on their own judgment. The design repo `CLAUDE.md` names both handles.
 - **Changed:** README setup (access and protected main), PIPELINE.md roles and rules, design skill (no approval on someone's behalf), spec and findings-sync skills check the author's permission, design PR template.
 
 ## Not yet reviewed (low)

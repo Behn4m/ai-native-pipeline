@@ -5,7 +5,7 @@ raised_at: step <n>
 type: gap / contradiction / wrong assumption
 scope: local / design
 status: open
-synced_to: <design PR review link / design repo issue / known issue in code PR>
+synced_to: <design repo issue URL / known issue in code PR>
 ---
 
 # F-xxx: <title>
@@ -42,4 +42,4 @@ synced_to: <design PR review link / design repo issue / known issue in code PR>
 
 ## Decision
 
-<Local: product management's choice. Design: the design-branch commit that cites this finding (SHA, author, what the design now says), plus product management's commit if prd.md changes. Then set status: decided.>
+<Local: product management's choice. Design: from the issue: the design-branch commit that references it (SHA, author, what the design now says) and product management's commit if prd.md changes; or the System designer's closure as duplicate (of #n) or not planned, with the reason. Then set status: decided.>

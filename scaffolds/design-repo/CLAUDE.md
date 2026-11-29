@@ -1,14 +1,21 @@
 # CLAUDE.md: system design
 
-This repo is the system design for <product>. It is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
+This repo is the system design for <product>.
+
+## People
+
+- **System designer:** @<github-handle>. Owns this repo; decides design findings.
+- **Product management:** @<github-handle>. Owns `prd.md`.
+
+Only these two have write access. It is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
 
 ## If you are in a code repo
 
-Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run `/pipeline:finding`: it posts the gap to the design PR for the System designer, and the affected task waits.
+Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run `/pipeline:finding`: it opens an issue in this repo for the System designer, and the affected task waits.
 
 ## If you are the design session
 
-You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start, and decide design findings on the design PR. Commit only changes they approved; a change to `prd.md` also needs product management.
+You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start, and decide design finding issues. Commit only changes they approved, and reference the issue in the commit message (`(#12)`); a change to `prd.md` only when product management asks.
 
 - No code in any file. Describe behaviour and contracts in prose and tables.
 - No history. Docs describe the current system only. Decisions and their rationale live in the design PR description.

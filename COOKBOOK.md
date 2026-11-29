@@ -18,7 +18,7 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 | 8 | Code session | Code repo | `/pipeline:verify-sim` |
 | 9 | You + session | Real environment | `/pipeline:verify-real` |
 | 10 | You | | Review the diff. Say "go" or send it back to build. |
-| 11 | Code session | Code repo | `/pipeline:findings-sync` → checks every design finding is decided; you choose issue or known issue for open local ones |
+| 11 | Code session | Code repo | `/pipeline:findings-sync` → checks every design finding issue is decided; you choose issue or known issue for open local ones |
 | 12 | Code session | Code repo | Take the latest design update: `/pipeline:spec <subsystem> design/<project>`. Done earlier whenever progress allows; required here. |
 | 13 | Reviewer subagent | Code repo | `/pipeline:verify-design` → `.pipeline/conformance-report.md`. Fail: back to step 7. |
 | 14 | Code session | Code repo | `/pipeline:pr` |
@@ -37,13 +37,16 @@ The agent raises it with `/pipeline:finding`, writes it to the findings archive 
 
 **Design finding** (covering it changes a system design doc):
 
-1. The agent posts it right away as a review on the design PR, with a suggested design change. Duplicates from other repos join the same thread.
-2. The System designer decides by committing to the design branch, with the finding in the commit message (`<repo>#F-xxx`): commit the suggestion on GitHub, or write another way to cover the gap (or have their `/pipeline:design <project>` session commit it). A `prd.md` change is committed by product management. A reply on the PR does not count.
-3. In the code repo, `/pipeline:findings-sync` finds that commit and records the decision.
-4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied`, and the plan is refreshed.
+1. The agent opens an issue in the design repo: problem, evidence and a suggested design change, labelled `finding` and `project:<project>`, assigned to the System designer and @mentioning them.
+2. The System designer decides. Comments on the issue decide nothing.
+   - **Change the design:** commit to the design branch with the issue in the message (`design: claim code DF-007 (#12)`), on GitHub or through `/pipeline:design <project>`. A `prd.md` change is committed by product management.
+   - **Duplicate:** close the issue as `duplicate` of the original.
+   - **Skip:** close the issue as `not planned`, with the reason.
+3. In the code repo, `/pipeline:findings-sync` reads the issue and records the decision.
+4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied`, its issue is closed as completed with the SHA, and the plan is refreshed.
 5. Other code repos see "design update" at session start and take it when their progress allows; all take it before the merge gate.
 
-**Undecided at the end** (step 11): design findings must be decided. For open local findings, you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
+**Undecided at the end** (step 11): every design finding issue must be decided. For open local findings, you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
 
 ## Handle a test failure
 
@@ -57,7 +60,7 @@ On the 3rd failure of the same AC, it becomes a finding.
 
 ## Look up why something was decided
 
-- **The system design says X:** the merged design PR that changed that file holds the decision, and its comments hold the findings behind it.
+- **The system design says X:** the merged design PR that changed that file holds the decision; the finding issues its commits reference (`#12`) hold the gaps behind it.
 - **A finding's full history:** the `pipeline/findings` branch of the code repo that raised it, under `<project>/`.
 
 ## Change the pipeline

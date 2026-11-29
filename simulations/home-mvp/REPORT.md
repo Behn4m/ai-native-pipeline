@@ -102,4 +102,4 @@ All five touched the system design.
 
 - **The design is never complete.** A careful design still had two holes that showed only when each repo tried to build its part. Some holes can be caught on paper; others (the 3.7 s plug) only reality shows. Findings are the pipeline working.
 - **Gates need an owner and a record.** Scope passed by silence, the system design had no approval before implementation, and an acceptance criterion changed without product sign-off.
-- **One place for design questions.** Findings were spread over two repos' archives, one was a duplicate, and a system-level test result had no natural home. The design PR is that place.
+- **One place for design questions.** Findings were spread over two repos' archives, one was a duplicate, and a system-level test result had no natural home. After the fixes, every design finding is an issue in the design repo.
