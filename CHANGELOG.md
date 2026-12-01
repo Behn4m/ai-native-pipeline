@@ -4,7 +4,7 @@ Release history of the pipeline. Versions match `version` in [pipeline-plugin/.c
 
 ## Unreleased
 
-- `/pipeline:init-design` creates and configures a product's design repo: scaffold, people, access, protected `main`, with a read-back check. Scaffolds moved into the plugin so an installed plugin has them.
+- `/pipeline:init-design` creates and configures a product's design repo: scaffold, people, access, protected `main`, with a read-back check. On a free plan or a personal account it warns and continues without what GitHub doesn't support there. Scaffolds moved into the plugin so an installed plugin has them.
 - `prd.md` starts as a few titles. `/pipeline:prd` reviews the first PRD when the human says it is ready, opens its PR and merges it after approval. That PRD is the first project's change.
 - Fix: `findings-sync` read an issue field `gh` does not have; it now reads who closed an issue from the GitHub API and compares it with the people in the design repo's `CLAUDE.md`.
 - Fix: a design repo workflow labels and assigns finding issues, so developers need only read access.

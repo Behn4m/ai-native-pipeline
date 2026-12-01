@@ -55,12 +55,15 @@ Type `/pipeline:` to check that the skills are listed.
 
 ### 2. Create the design repo (once per product)
 
-You need the [GitHub CLI](https://cli.github.com/) signed in, a GitHub organization where you can create repos and manage access, and a team for the developers. Protecting a private repo's `main` needs a paid GitHub plan.
+You need the [GitHub CLI](https://cli.github.com/) signed in. A GitHub organization with a developers' team, on a plan that can protect a private repo's `main`, is recommended. The command checks this, applies what your account supports, and warns and continues for the rest:
+
+- **Free plan, private repo:** `main` can't be protected, so nothing stops a direct push or an unapproved merge. Rerun after upgrading to protect it.
+- **Personal account:** no teams and no read-only role, so developers are not added. Anyone you add can write, and their commits would count as design decisions.
 
 1. Run `/pipeline:init-design` and answer its questions. It shows the plan, and after you confirm it:
    - creates `<product>-design` from the scaffold, with the product name and both GitHub handles filled in;
-   - gives **write** access to the System designer and product management, and **read** to the developers' team;
-   - protects `main`: pull requests only, with one approval when the two roles are held by two people;
+   - gives **write** access to the System designer and product management, and **read** to the developers' team (organizations);
+   - protects `main` where the plan allows it: pull requests only, with one approval when the two roles are held by two people;
    - reads the settings back and reports what passed, failed or is pending.
 2. Product management fills in `prd.md`, which holds only a few titles, and tells the agent it is ready for review (or runs `/pipeline:prd`).
 3. The agent reviews it, numbers the acceptance criteria and opens a PR. After approval, it merges the PR when you say so.

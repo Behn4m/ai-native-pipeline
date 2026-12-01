@@ -16,6 +16,6 @@ Product management owns the content. Never invent requirements, users, numbers o
 
 ## Approved
 
-1. Read the PR: `gh pr view <number> --json state,reviewDecision,mergeable,headRefOid`. Merge only if it is open, mergeable, and `reviewDecision` is `APPROVED`. If one person holds both roles, GitHub has no second approver: ask for explicit confirmation instead. A comment is not an approval. Never approve it yourself.
+1. Read the PR: `gh pr view <number> --json state,mergeable,headRefOid,author,reviews`. Merge only if it is open, mergeable, and the latest approving or change-requesting review by the other role holder (People in `CLAUDE.md` on `origin/main`, not the PR author) is `APPROVED` on the head commit (the review's `commit.oid` equals `headRefOid`). Check this even when GitHub does not enforce it: on a free plan `main` may be unprotected. If one person holds both roles, GitHub has no second approver: ask for explicit confirmation instead. A comment is not an approval. Never approve it yourself.
 2. Merge the version you checked: `gh pr merge <number> --squash --match-head-commit <headRefOid>`. Never use `--admin` to get past a block.
 3. Report the merge, and the next step: create the Linear project, create branch `design/<project>` from `main`, and run `/pipeline:design <project>`.
