@@ -10,7 +10,7 @@ Product management owns the content. Never invent requirements, users, numbers o
 
 1. Switch to branch `prd/initial` (create it from `origin/main`, keeping the human's edits). Read `prd.md`.
 2. Review it: every section is filled, nothing contradicts, scope says what is in and out, and every acceptance criterion is observable, pass/fail, with a number where it needs one. List the problems and questions. If any blocks the design, stop until the human has answered or edited.
-3. Number the acceptance criteria without changing their meaning: a table with `ID` (AC-001...), `Criterion`, `Verified by` (sim / real / both) and `Subsystems` (leave it `TBD`; step 2 fills it). Ask for "Verified by" where the human has not said.
+3. Number the acceptance criteria without changing their meaning: a table with `ID` (AC-001...), `Criterion`, `Verified by` (sim / real / both) and `Subsystems` (`TBD`, which means not designed yet; step 2 fills it). Ask for "Verified by" where the human has not said.
 4. Show the diff and ask for confirmation. Then commit, push, and open a PR to `main`, not a draft, titled `PRD: <product>`. The body says it is the first PRD; the design PR template does not apply.
 5. Report the PR link and who must approve it: whichever of product management and the System designer did not open it. If one person holds both roles, they approve by telling you to merge. If developers are named as author, stop: only design repo writers open this PR.
 

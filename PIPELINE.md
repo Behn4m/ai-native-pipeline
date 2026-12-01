@@ -21,7 +21,7 @@ The system design repo is the single source of truth. Code repos implement again
 | Implementation session (agent, one per code repo) | Code repo | Writes the subsystem spec, plan and code. Reads design through the `design/` submodule only. Raises findings; opens an issue in the design repo for each design finding, with a suggestion. |
 | Reviewer (independent subagent) | Code repo | Checks the plan (step 5) and the finished code (step 13) against the system design. Never saw them being written. |
 
-GitHub access decides who holds a human role. Only the System designer and product management have write access to the design repo; developers have read access, which lets them open issues there. Their GitHub handles are in the design repo's `CLAUDE.md`. A design decision is a commit on the design branch that references the finding's issue, or the System designer closing the issue as duplicate or not planned; a closure counts only if one of the two people named there made it. Comments decide nothing. Agents never commit a decision or close an issue on their own judgment.
+GitHub access decides who holds a human role. Only the System designer and product management have write access to the design repo; developers have triage access, which lets them open, label and assign issues there, but not push or approve a design. Their GitHub handles are in the design repo's `CLAUDE.md`. A design decision is a commit on the design branch that references the finding's issue, or the System designer closing the issue as duplicate or not planned; a closure counts only if one of the two people named there made it. Comments decide nothing. Agents never commit a decision or close an issue on their own judgment.
 
 ## Steps
 
@@ -146,7 +146,7 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 ## Rules
 
 - System design docs hold no code and no history. Decisions live in design PR descriptions, design commits and finding issues.
-- Every project starts with a change to `prd.md`; a design branch without one is not a project. A new product's first PRD is merged to design main by its own approved PR (`/pipeline:prd`), and is the first project's change.
+- Every project starts with a change to `prd.md`; a design branch without one is not a project. A new product's first PRD is merged to design main by its own approved PR (`/pipeline:prd`). A project's change is whatever `prd.md` says that the system design does not reflect yet; an AC whose Subsystems is `TBD` is not designed yet.
 - New IDs take the next number free on design main and on every open `design/*` branch. IDs are never renumbered or reused; removed ones are marked retired.
 - Interfaces are defined only in `dataflow.md`. A spec or plan that needs a new or changed interface raises a design finding; a plan deviation never changes the design.
 - The `design/` submodule is read-only in code repos. A hook enforces this.

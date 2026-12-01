@@ -30,7 +30,7 @@ Read the issue: `gh api repos/<owner>/<repo>/issues/<number> -q '{state,state_re
 | Closed as completed, finding is `applied` | nothing to do |
 | Closed as completed, finding is not `applied` | the closure does not count: treat it as open and tell the human |
 | Closed as `duplicate` or `not planned` by anyone else | does not count: treat it as open and tell the human |
-| Reopened, while the finding is `decided` or `applied` | back to `open`; tell the human which task pauses again |
+| Reopened by anyone, while the finding is `decided` or `applied` | back to `open`; tell the human which task pauses again |
 
 ## 3. Step 11 only: the findings check
 
@@ -38,7 +38,7 @@ Run this part when the human asks for step 11 (implementation is done).
 
 - Every `design` finding must be `decided`, `applied` or `closed`. If any is `open`, stop: list them with their issue links; they wait for the System designer.
 - For each `open` **local** finding, show the human its summary and ask: **design repo issue** or **known issue**? Ask in one message for all of them.
-  - Issue: `gh issue create -R <design-repo> --title "[<repo>#F-xxx] <title>" --body "Project: <project>" + the finding content`. Set `synced_to: <issue URL>`.
+  - Issue: `gh issue create -R <design-repo> --title "[<repo>#F-xxx] <title>" --body <finding content>`, then `gh issue edit <url> --add-label finding --add-label project:<project>`. Set `synced_to: <issue URL>`.
   - Known issue: set `synced_to: known issue in code PR`. `/pipeline:pr` lists it in the PR description.
   - Set `status: synced`.
 

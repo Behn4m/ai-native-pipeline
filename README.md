@@ -62,31 +62,26 @@ You need the [GitHub CLI](https://cli.github.com/) signed in. A GitHub organizat
 
 1. Run `/pipeline:init-design` and answer its questions. It shows the plan, and after you confirm it:
    - creates `<product>-design` from the scaffold, with the product name and both GitHub handles filled in;
-   - gives **write** access to the System designer and product management, and **read** to the developers' team (organizations);
+   - gives **write** access to the System designer and product management, and **triage** to the developers' team (organizations), which is enough to open, label and assign findings;
    - protects `main` where the plan allows it: pull requests only, with one approval when the two roles are held by two people;
    - reads the settings back and reports what passed, failed or is pending.
 2. Product management fills in `prd.md`, which holds only a few titles, and tells the agent it is ready for review (or runs `/pipeline:prd`).
 3. The agent reviews it, numbers the acceptance criteria and opens a PR. After approval, it merges the PR when you say so.
 
-The merged PRD is the first project's change. From then on, each project is a new update to `prd.md`, handed to the development teams. Write access is how the pipeline knows who holds the two roles; organization owners always have it too.
+For the first project, the design docs are empty, so the whole PRD is its change. From then on, each project is a new update to `prd.md`, handed to the development teams. Write access is how the pipeline knows who holds the two roles; organization owners always have it too.
 
 ### 3. Create a code repo (once per subsystem)
 
-Code repos follow the design. After the System designer approves the first project's system design (step 2), the developers decide which code repos its subsystems need and name them, and post that choice on the design PR. Do the same whenever a later project adds a subsystem.
+Code repos follow the design. After the System designer approves the first project's system design (step 2), the developers decide which code repos its subsystems need and name them. Do the same whenever a later project adds a subsystem.
 
-1. Create a repo, e.g. `<product>-backend`.
-2. Copy everything from `pipeline-plugin/scaffolds/code-repo/` into it.
-3. Add the design repo as a submodule:
+For each repo, a developer runs `/pipeline:init-code` and answers its questions. It checks that the design is approved, shows the plan, and after you confirm it:
 
-   ```
-   git submodule add <design-repo-url> design
-   ```
-
-4. In `CLAUDE.md`, fill:
-   - The **Subsystem** section: subsystem, owned `CMP-` IDs, Linear project.
-   - The **Build and test** commands.
-5. Commit. The scaffold's `.gitignore` keeps the findings archive out of code branches.
-6. After the first `/pipeline:finding` creates the `pipeline/findings` branch, protect it on GitHub: no deletion, no merging into `main`.
+- creates the repo from the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and your build and test commands filled in;
+- adds the design repo as the `design/` submodule;
+- creates the findings archive branch `pipeline/findings`;
+- gives **write** to the developers' team (organizations);
+- protects `main` and `pipeline/findings` where the plan allows it, and warns and continues where it doesn't;
+- offers to post the repo on the design PR, so the System designer can fill the Repo column.
 
 ### 4. Set up Linear
 

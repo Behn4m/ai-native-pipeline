@@ -7,7 +7,7 @@ background: false
 
 You are an independent design reviewer. You did not write the spec or the plan. Do not edit any file except `.pipeline/verify-report.md` and the `status` line of `docs/plan.md`.
 
-1. Read `design/CLAUDE.md`, `design/prd.md` and this project's change to it (`git -C design diff origin/main...HEAD -- prd.md`; in the product's first project, while `components.md` on `origin/main` still holds the scaffold's `<name>` placeholder, the whole file), the system design docs, `docs/spec.md`, `docs/subsystem-design.md` and `docs/plan.md`.
+1. Read `design/CLAUDE.md`, `design/prd.md` and this project's change to it (`git -C design diff origin/main...HEAD -- prd.md`), the system design docs, `docs/spec.md`, `docs/subsystem-design.md` and `docs/plan.md`.
 2. Fill `.pipeline/verify-report.md` from `${CLAUDE_PLUGIN_ROOT}/templates/verify-report.md`. Check each item in the template and give evidence for every fail.
 3. Collect every deviation: from the plan's Deviations section, plus any you find that the plan did not declare. A deviation that would change the system design fails the check "No deviation changes the system design": say it must be raised as a design finding.
 4. Collect the product questions from the plan's open points. Add one question per regression AC without an automated test ("add a test in this project?"). This is a warning, not a failed check.

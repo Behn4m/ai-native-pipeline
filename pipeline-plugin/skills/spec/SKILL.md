@@ -32,7 +32,7 @@ The submodule was fetched and checked out at `$branch` before this skill loaded.
    - Responsibilities: trace to UF steps.
    - Interfaces: cite DF IDs only. Never define or extend one.
    - Constraints: only the CON IDs that apply to this subsystem.
-   - Acceptance criteria: of the non-retired AC IDs that name this subsystem, those added or changed in the diff above are **project ACs**; the rest are **regression ACs**. In the product's first project (`git -C design show origin/main:components.md` still holds the scaffold's `<name>` placeholder) all of them are project ACs. A regression AC with no automated test is an open point for the plan.
+   - Acceptance criteria: of the non-retired AC IDs that name this subsystem, those added or changed in the diff above are **project ACs**; the rest are **regression ACs**. A regression AC with no automated test is an open point for the plan.
    - Design diff impact: what the changes above mean for this subsystem. "None" if nothing.
 5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run `/pipeline:finding` for each problem you find, then stop.
 6. Run `${CLAUDE_PLUGIN_ROOT}/scripts/attach-findings.sh`. If it reports `unreachable`, say in the report that findings could not be checked. If an archive exists, then for every `decided` design finding of this project whose decision commit is in the design commit above (`git -C design merge-base --is-ancestor <decision sha> HEAD`):

@@ -34,8 +34,8 @@ For a `design` finding only:
 1. Design repo = `git -C design remote get-url origin`. System designer = the GitHub handle under "System designer" in `design/CLAUDE.md`. If it is missing, stop and tell the human.
 2. Open one issue for this finding, even if a similar one exists; the System designer closes duplicates. If you see a related open issue, link it in the body.
    - Title: `[<repo>#F-xxx] <title>`
-   - Body: first line exactly `Project: <project>`, then the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.
-   - `gh issue create -R <design-repo> --title ... --body ...`. Do not set labels or an assignee: developers have read access only. The design repo's `finding-issues` workflow adds the labels `finding` and `project:<project>` and assigns the System designer.
+   - Body: the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.
+   - Create it, then label and assign it in a second step, because GitHub drops labels set at creation by anyone without write access: `gh issue create -R <design-repo> --title ... --body ...`, then `gh issue edit <url> --add-label finding --add-label project:<project> --add-assignee <system designer>`. Developers need triage access there. The labels already exist; if labelling fails, keep the issue and tell the human.
 3. Set `synced_to: <issue URL>` in the finding, commit and push the archive.
 
 ## 4. Pause and report

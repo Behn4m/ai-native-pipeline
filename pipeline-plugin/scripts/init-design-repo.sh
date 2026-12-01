@@ -76,7 +76,7 @@ PLAN OF CHANGES
   repo         $repo ($vis) [$state]
   local folder $dir
   write        $designer (System designer), $pm (product management)
-  read         ${team:+team $org/}${team:-nobody added}
+  triage       ${team:+team $org/}${team:-nobody added}
   main         $main_plan
 PLAN
 [ -n "$apply" ] || { echo "Nothing was changed. Rerun with --apply to create it."; exit 0; }
@@ -103,7 +103,7 @@ for u in "$designer" "$pm"; do
   [ "$(lower "$u")" = "$(lower "$org")" ] && continue  # the owner already has access
   gh api -X PUT "repos/$repo/collaborators/$u" -f permission=push >/dev/null 2>&1 && ok "write access granted to $u" || no "write access for $u"
 done
-[ -z "$team" ] || { gh api -X PUT "orgs/$org/teams/$team/repos/$repo" -f permission=pull >/dev/null 2>&1 && ok "read access for team $team" || no "read access for team $team"; }
+[ -z "$team" ] || { gh api -X PUT "orgs/$org/teams/$team/repos/$repo" -f permission=triage >/dev/null 2>&1 && ok "triage access for team $team" || no "triage access for team $team"; }
 err=
 if [ "$protect" = try ] && ! gh api "repos/$repo/rulesets" -q '.[].name' 2>/dev/null | grep -qx pipeline-main; then
   err=$(gh api -X POST "repos/$repo/rulesets" --input - 2>&1 >/dev/null <<JSON
