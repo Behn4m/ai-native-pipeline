@@ -1,6 +1,6 @@
 # Cookbook
 
-Recipes for running work through the pipeline. Setup is in the [README](README.md#initialize-repos); rules are in [PIPELINE.md](PIPELINE.md).
+Recipes for running work through the pipeline. Setup is in the [README](README.md#start-a-product); rules are in [PIPELINE.md](PIPELINE.md).
 
 ## Run a project through the pipeline
 
