@@ -1,6 +1,6 @@
 ---
 description: Record a finding (gap, contradiction or wrong assumption in the system design) in the findings archive, open a design repo issue for design findings, and pause the affected task. Use whenever the system design is missing something, contradicts itself or is wrong, instead of coding around it. Usable at any step in a code repo.
-allowed-tools: Bash(git worktree *) Bash(git fetch *) Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(git check-ignore *) Bash(gh issue *) Bash(gh label *) Bash(gh api *)
+allowed-tools: Bash(git worktree *) Bash(git fetch *) Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(git check-ignore *) Bash(gh issue *) Bash(gh api *)
 ---
 
 Never work around a design problem. Record it and pause.
@@ -34,8 +34,8 @@ For a `design` finding only:
 1. Design repo = `git -C design remote get-url origin`. System designer = the GitHub handle under "System designer" in `design/CLAUDE.md`. If it is missing, stop and tell the human.
 2. Open one issue for this finding, even if a similar one exists; the System designer closes duplicates. If you see a related open issue, link it in the body.
    - Title: `[<repo>#F-xxx] <title>`
-   - Body: the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.
-   - `gh issue create -R <design-repo> --title ... --body ... --label finding --label project:<project> --assignee <system designer>` (create the two labels with `gh label create` if they don't exist).
+   - Body: first line exactly `Project: <project>`, then the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.
+   - `gh issue create -R <design-repo> --title ... --body ...`. Do not set labels or an assignee: developers have read access only. The design repo's `finding-issues` workflow adds the labels `finding` and `project:<project>` and assigns the System designer.
 3. Set `synced_to: <issue URL>` in the finding, commit and push the archive.
 
 ## 4. Pause and report

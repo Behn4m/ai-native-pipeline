@@ -55,18 +55,24 @@ Type `/pipeline:` to check that the skills are listed.
 
 ### 2. Create the design repo (once per product)
 
-1. Create a repo, e.g. `<product>-design`.
-2. Copy everything from `scaffolds/design-repo/` into it.
-3. Fill the `<placeholders>` in `CLAUDE.md`.
-4. Fill `prd.md` with the product as it stands (or leave it empty for a new product) and commit to `main`. From then on, each project is a new update to `prd.md`, handed to the development teams.
-5. Set access on GitHub: **write** only for the System designer and product management; **read** for developers (enough to comment and review on design PRs). Protect `main`: changes only through a PR. Write access is how the pipeline knows who holds those roles.
+You need the [GitHub CLI](https://cli.github.com/) signed in, a GitHub organization where you can create repos and manage access, and a team for the developers. Protecting a private repo's `main` needs a paid GitHub plan.
+
+1. Run `/pipeline:init-design` and answer its questions. It shows the plan, and after you confirm it:
+   - creates `<product>-design` from the scaffold, with the product name and both GitHub handles filled in;
+   - gives **write** access to the System designer and product management, and **read** to the developers' team;
+   - protects `main`: pull requests only, with one approval when the two roles are held by two people;
+   - reads the settings back and reports what passed, failed or is pending.
+2. Product management fills in `prd.md`, which holds only a few titles, and tells the agent it is ready for review (or runs `/pipeline:prd`).
+3. The agent reviews it, numbers the acceptance criteria and opens a PR. After approval, it merges the PR when you say so.
+
+The merged PRD is the first project's change. From then on, each project is a new update to `prd.md`, handed to the development teams. Write access is how the pipeline knows who holds the two roles; organization owners always have it too.
 
 ### 3. Create a code repo (once per subsystem)
 
 Code repos follow the design. After the System designer approves the first project's system design (step 2), the developers decide which code repos its subsystems need and name them, and post that choice on the design PR. Do the same whenever a later project adds a subsystem.
 
 1. Create a repo, e.g. `<product>-backend`.
-2. Copy everything from `scaffolds/code-repo/` into it.
+2. Copy everything from `pipeline-plugin/scaffolds/code-repo/` into it.
 3. Add the design repo as a submodule:
 
    ```
@@ -94,6 +100,5 @@ Then run your first project with [COOKBOOK.md](COOKBOOK.md).
 | `CHANGELOG.md` | Release history of the pipeline and plugin |
 | `diagrams/` | Pipeline diagram |
 | `simulations/` | Teaching runs of the pipeline: report and gaps per run |
-| `scaffolds/` | Starter files copied once into new design and code repos |
-| `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks |
+| `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks, and the starter files for new design and code repos (`scaffolds/`) |
 | `linear/` | Linear project and issue templates |

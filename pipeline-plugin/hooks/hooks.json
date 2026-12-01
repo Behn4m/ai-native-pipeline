@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/check-design.sh" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/check-design.sh\"" }
         ]
       }
     ],
@@ -11,7 +11,7 @@
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit",
         "hooks": [
-          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/scripts/guard-design.sh" }
+          { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/scripts/guard-design.sh\"" }
         ]
       }
     ]

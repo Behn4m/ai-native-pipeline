@@ -7,7 +7,7 @@ This repo is the system design for <product>.
 - **System designer:** @<github-handle>. Owns this repo; decides design findings.
 - **Product management:** @<github-handle>. Owns `prd.md`.
 
-Only these two have write access. It is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
+Only these two have write access. This repo is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
 
 ## If you are in a code repo
 
