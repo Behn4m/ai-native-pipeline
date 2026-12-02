@@ -2,7 +2,9 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
-## Unreleased
+## 0.4.0 — 2026-12-01
+
+Set up a new product from scratch: design repo, first PRD and code repos.
 
 - `/pipeline:init-design` creates and configures a product's design repo: scaffold, people, access, protected `main`, with a read-back check. On a free plan or a personal account it warns and continues without what GitHub doesn't support there. Scaffolds moved into the plugin so an installed plugin has them.
 - `prd.md` starts as a few titles. `/pipeline:prd` reviews the first PRD when the human says it is ready, opens its PR and merges it after approval. A project's change is whatever `prd.md` says that the design does not reflect yet; `TBD` subsystems mark criteria that are not designed.
