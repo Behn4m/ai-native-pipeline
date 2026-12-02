@@ -2,6 +2,15 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
+## Unreleased
+
+- `/pipeline:init-design` creates and configures a product's design repo: scaffold, people, access, protected `main`, with a read-back check. On a free plan or a personal account it warns and continues without what GitHub doesn't support there. Scaffolds moved into the plugin so an installed plugin has them.
+- `prd.md` starts as a few titles. `/pipeline:prd` reviews the first PRD when the human says it is ready, opens its PR and merges it after approval. A project's change is whatever `prd.md` says that the design does not reflect yet; `TBD` subsystems mark criteria that are not designed.
+- Fix: `findings-sync` read an issue field `gh` does not have; it now reads who closed an issue from the GitHub API and compares it with the people in the design repo's `CLAUDE.md`.
+- Fix: developers get triage access to the design repo, because read access can't label or assign finding issues. `/pipeline:design` creates the project label.
+- `/pipeline:init-code` creates and configures a subsystem's code repo after the design is approved: scaffold, owned components, design submodule, findings archive, access and protection.
+- Fix: hook paths are quoted, so an install path with spaces works.
+
 ## 0.3.0 — 2026-11-28
 
 Fixes from the HomeHub simulation ([report](simulations/home-mvp/REPORT.md), [gaps](simulations/home-mvp/GAPS.md)).

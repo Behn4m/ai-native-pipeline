@@ -1,6 +1,6 @@
 ---
 description: Record a finding (gap, contradiction or wrong assumption in the system design) in the findings archive, open a design repo issue for design findings, and pause the affected task. Use whenever the system design is missing something, contradicts itself or is wrong, instead of coding around it. Usable at any step in a code repo.
-allowed-tools: Bash(git worktree *) Bash(git fetch *) Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(git check-ignore *) Bash(gh issue *) Bash(gh label *) Bash(gh api *)
+allowed-tools: Bash(git worktree *) Bash(git fetch *) Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(git check-ignore *) Bash(gh issue *) Bash(gh api *)
 ---
 
 Never work around a design problem. Record it and pause.
@@ -35,7 +35,7 @@ For a `design` finding only:
 2. Open one issue for this finding, even if a similar one exists; the System designer closes duplicates. If you see a related open issue, link it in the body.
    - Title: `[<repo>#F-xxx] <title>`
    - Body: the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.
-   - `gh issue create -R <design-repo> --title ... --body ... --label finding --label project:<project> --assignee <system designer>` (create the two labels with `gh label create` if they don't exist).
+   - Create it, then label and assign it in a second step, because GitHub drops labels set at creation by anyone without write access: `gh issue create -R <design-repo> --title ... --body ...`, then `gh issue edit <url> --add-label finding --add-label project:<project> --add-assignee <system designer>`. Developers need triage access there. The labels already exist; if labelling fails, keep the issue and tell the human.
 3. Set `synced_to: <issue URL>` in the finding, commit and push the archive.
 
 ## 4. Pause and report
