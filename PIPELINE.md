@@ -14,7 +14,7 @@ The system design repo is the single source of truth. Code repos implement again
 
 | Role | Where | Does |
 |---|---|---|
-| Product management (human) | Linear, design repo | Scopes the project and owns `prd.md`. Commits any change to `prd.md`, including the `prd.md` part of a design finding (referencing its issue); decides local findings; gives green light, confirms merges. |
+| Product management (human) | Linear, design repo | Scopes the project and owns `prd.md`. Commits any change to `prd.md` except its Subsystems column, including the `prd.md` part of a design finding (referencing its issue); decides local findings; gives green light, confirms merges. |
 | System designer (human) | Design repo | Owns the system design. Approves it at the end of step 2 by marking the draft design PR ready for review, before any code repo starts. Decides design finding issues: commits the design change, or closes the issue as duplicate or not planned. May use AI tools for any check. |
 | Developers (human) | Code repos | Decide which code repos the subsystems need and name them (after step 2). Run the implementation sessions and choose when each repo takes a design update. May use AI tools. |
 | Design session (agent) | Design repo | The only agent that edits system design docs. Writes the system design and commits changes the System designer approved. |
@@ -155,5 +155,5 @@ Every design element has a stable ID. Specs, plans, tests and PRs cite IDs inste
 - Only the System designer and product management have write access to the design repo.
 - Code is built only from a plan with `status: approved`, and never past an `open` finding or a design decision this repo has not taken as a design update.
 - Every design decision reaches the system design before the code PR opens.
-- `prd.md` changes only by product management's own commit.
+- `prd.md` changes only by a commit of product management or the System designer, identified by the name and email under People in the design repo's `CLAUDE.md`. The System designer commits only the Subsystems column of the acceptance criteria; product management commits everything else. Developers and design teams share the information they have; they never commit to the design repo. `check-prd.sh` checks this on a design branch.
 - The design PR merges once per project, after every affected subsystem's code PR is open with a passing conformance check, and before any code PR merges.

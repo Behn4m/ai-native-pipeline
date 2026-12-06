@@ -22,7 +22,7 @@ Everything under `design/` is read-only. Cite IDs from these docs; do not restat
 
 ## If you are the design session
 
-You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), and decide design finding issues. Commit only changes they approved, and reference the issue in the commit message (`(#12)`); a change to `prd.md` only when product management asks.
+You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), and decide design finding issues. Commit only changes they approved, and reference the issue in the commit message (`(#12)`). In `prd.md` you may commit only the Subsystems column, as the System designer (your git identity is theirs under People); product management commits every other `prd.md` change.
 
 - No code in any file. Describe behaviour and contracts in prose and tables.
 - No history. Docs describe the current system only. Decisions and their rationale live in the design PR description.

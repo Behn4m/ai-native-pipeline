@@ -39,7 +39,7 @@ The agent raises it with `/pipeline:finding`, writes it to the findings archive 
 
 1. The agent opens an issue in the design repo: problem, evidence and a suggested design change, labelled `finding` and `project:<project>`, assigned to the System designer and @mentioning them.
 2. The System designer decides. Comments on the issue decide nothing.
-   - **Change the design:** commit to the design branch with the issue in the message (`design: claim code DF-007 (#12)`), on GitHub or through `/pipeline:design <project>`. A `prd.md` change is committed by product management.
+   - **Change the design:** commit to the design branch with the issue in the message (`design: claim code DF-007 (#12)`), on GitHub or through `/pipeline:design <project>`. A `prd.md` change is committed by product management, except the Subsystems column, which the System designer commits.
    - **Duplicate:** close the issue as `duplicate` of the original.
    - **Skip:** close the issue as `not planned`, with the reason.
 3. In the code repo, `/pipeline:findings-sync` reads the issue and records the decision.
