@@ -4,10 +4,17 @@ This repo is the system design for <product>.
 
 ## People
 
-- **System designer:** @<github-handle>. Owns this repo; decides design findings.
-- **Product management:** @<github-handle>. Owns `prd.md`.
+- **System designer:** <name>, <email>, @<login>. Owns this repo; decides design findings.
+- **Product management:** <name>, <email>, @<login>. Owns `prd.md`.
 
-Only these two have write access. This repo is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
+Only these two have write access. People are named by their git name and email, and by their login on the git host where it has accounts. This repo is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
+
+### Developers
+
+Developers can't change this repo. To be listed, a developer sends their name, email, login and subsystem to the System designer or product management, who add the row with a commit. `/pipeline:init-code` prints the line to send.
+
+| Name | Email | Login | Subsystem |
+|---|---|---|---|
 
 ## If you are in a code repo
 

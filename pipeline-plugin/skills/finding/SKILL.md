@@ -31,7 +31,7 @@ Confirm `git check-ignore .pipeline/findings` succeeds. If not, stop and tell th
 
 For a `design` finding only:
 
-1. Design repo = `git -C design remote get-url origin`. System designer = the GitHub handle under "System designer" in `design/CLAUDE.md`. If it is missing, stop and tell the human.
+1. Design repo = `git -C design remote get-url origin`. System designer = the `@login` on the "System designer" line in `design/CLAUDE.md`. If it is missing, stop and tell the human.
 2. Open one issue for this finding, even if a similar one exists; the System designer closes duplicates. If you see a related open issue, link it in the body.
    - Title: `[<repo>#F-xxx] <title>`
    - Body: the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.

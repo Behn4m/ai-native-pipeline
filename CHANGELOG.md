@@ -4,10 +4,12 @@ Release history of the pipeline. Versions match `version` in [pipeline-plugin/.c
 
 ## 0.5.0 — 2026-12-06
 
-Setup is semi-automatic: the human creates repos and sets access, the agent checks it. Fixes N1 from the second HomeHub simulation, where `init-design` lowered the person running it from admin to write and then couldn't finish.
+Setup is semi-automatic and works on any git host: the human creates repos and sets access, the agent checks it. Fixes N1 from the second HomeHub simulation, where `init-design` lowered the person running it from admin to write and then couldn't finish.
 
 - `/pipeline:init-design` and `/pipeline:init-code` take the link of an empty repo the human created. They push the scaffold (and, for a code repo, the design submodule and the findings archive), then list the access to set with links to the GitHub settings pages, in a safe order. `--verify` reads access back and shows what each item should be and what it is; setup is done when the human confirms it. The agent never creates a repo or changes access, so it needs only write.
-- `--owner`, `--visibility` and `--name` are gone; owner, name and visibility come from the repo link.
+- Any git host. GitHub and GitLab access is read back; on another host the agent pushes with plain git and the human confirms each access item (`ASK` rows). The steps after setup still need GitHub. Shared host code is in `scripts/host.sh`.
+- People are named by name, email and host login (`Name <email> @login`). The design repo's `CLAUDE.md` has a Developers table: developers can't change the design repo, so `/pipeline:init-code` prints the line a developer sends to the System designer or product management, who add it.
+- `--owner`, `--visibility` and `--name` are gone; they come from the repo link. `--design` takes the design repo's link.
 - Fix: a relative `--dir` no longer gives a false `FAIL` for the design submodule.
 
 ## 0.4.0 — 2026-12-01

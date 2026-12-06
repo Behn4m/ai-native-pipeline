@@ -63,7 +63,17 @@ Once per machine, in Claude Code:
 /plugin install pipeline@done-ai-native
 ```
 
-Type `/pipeline:` to check that the commands are listed. You also need `git` and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+Type `/pipeline:` to check that the commands are listed. You also need `git`, and the CLI of your git host: the [GitHub CLI](https://cli.github.com/) signed in with `gh auth login`, or the [GitLab CLI](https://gitlab.com/gitlab-org/cli) signed in with `glab auth login` (and `jq`).
+
+**Git host.** The two `init` commands work on GitHub, GitLab or any other git host:
+
+| Host | The `init` commands |
+|---|---|
+| GitHub | read access back and compare it with what it should be |
+| GitLab | read access back; required approvals need GitLab Premium, otherwise they show as a warning |
+| Any other git host | push with plain git; you confirm each access item yourself, because the host can't be read |
+
+The steps after setup (design PR, finding issues, merges) still need GitHub.
 
 **Recommended:** a GitHub organization with a developers' team, whose base permission is read or none, on a plan that can protect a private repo's branches. The two `init` commands check your account, list only the access it supports, and warn and continue for the rest:
 
@@ -77,8 +87,8 @@ Type `/pipeline:` to check that the commands are listed. You also need `git` and
 Once per product.
 
 1. Create an empty repo on GitHub (no README, licence or .gitignore), for example `<product>-design`. You become its admin.
-2. Run `/pipeline:init-design`. It asks for the repo's link, the product name, the System designer, product management and the developers' team. Then it pushes the scaffold, with the product name and both GitHub handles filled in, and the `finding` label.
-3. It lists the access to set, with a link to each GitHub settings page, in a safe order: protect `main`, add the team, add the people. Set it, and say when it is done:
+2. Run `/pipeline:init-design`. It asks for the repo's link, the product name, the System designer and product management (each as `Name <email> @login`; the login is optional on a host without accounts) and the developers' team. Then it pushes the scaffold, with the product name and both people filled in, and the `finding` label.
+3. It lists the access to set, with a link to each settings page on GitHub and GitLab, in a safe order: protect `main`, add the team, add the people. Set it, and say when it is done (GitHub's roles; on GitLab, Developer and Reporter):
 
    | Who | Access | Can |
    |---|---|---|
@@ -86,11 +96,13 @@ Once per product.
    | Developers' team | triage | read, open issues, label and assign them; not push or approve a design |
 
    `main` is protected: pull requests only, with one approval when the two roles are held by two people, stale approvals dismissed, no force-push, no deletion.
-4. It reads everything back and shows a table of what each item should be and what it is. Fix any `FAIL` row and it checks again. When all match, it asks you to confirm that this is the access you intend; a warning, such as you staying admin, needs its own yes. It is safe to rerun.
+4. It reads everything back and shows a table of what each item should be and what it is. Fix any `FAIL` row and it checks again. When all match, it asks you to confirm that this is the access you intend; a warning, such as you staying admin, needs its own yes. On a host it can't read, each item is an `ASK` row you confirm. It is safe to rerun.
 
 The command needs only write access, so it can't lock you out. Keep your own role until the end; lowering yourself from admin to write is optional and last.
 
 Write access is how the pipeline knows who holds the two roles. Organization owners and repo admins always have it too; the command names them. Invited people must accept before they have access.
+
+Developers are listed in the design repo's `CLAUDE.md` by name, email and login, but they can't change it: each developer sends their line to the System designer or product management, who add it with a commit. `/pipeline:init-code` prints that line.
 
 ### 3. Write the first PRD
 
@@ -107,13 +119,14 @@ Write access is how the pipeline knows who holds the two roles. Organization own
 
 ### 5. Create the code repos
 
-The developers decide which code repos the subsystems need and what they are called. For each one, a developer creates an empty repo on GitHub and runs `/pipeline:init-code`. It asks for the repo's link, the design repo and branch, the subsystem, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
+The developers decide which code repos the subsystems need and what they are called. For each one, a developer creates an empty repo on their git host and runs `/pipeline:init-code`. It asks for the repo's link, the design repo's link and branch, the subsystem, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
 
 - pushes the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and the commands filled in;
 - adds the design repo as the read-only `design/` submodule;
 - creates the findings archive, branch `pipeline/findings`;
 - lists the access to set: protect `main` (pull requests only) and the findings archive (no force-push, no deletion, no pull request rule), and give **write** to the developers' team (organizations);
 - reads it back, shows what each item should be and what it is, and asks you to confirm it;
+- prints the line the developer sends to the System designer or product management, to be added to the Developers table in the design repo;
 - offers to post the repo on the design PR, so the System designer can fill the Repo column of `components.md`.
 
 Run it again when a later project adds a subsystem. Fill any `<command>` left in the repo's `CLAUDE.md` before building.

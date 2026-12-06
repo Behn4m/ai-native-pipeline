@@ -1,104 +1,133 @@
 #!/bin/bash
-# Set up a design repo the human created on GitHub. Safe to rerun.
+# Set up a design repo the human created on any git host. Safe to rerun.
 # The human creates the empty repo and sets access by hand; this script pushes the scaffold and
 # reads access back. It never creates repos or changes access, so it needs only write.
+# GitHub and GitLab access is read back; on other hosts each item is an ASK row the human confirms.
 #   (no mode)  check: read-only, prints the plan
-#   --apply    push the scaffold and the finding label, then print the access to set
+#   --apply    push the scaffold (and the finding label), then print the access to set
 #   --verify   read access back and compare it with what it should be
 set -uo pipefail
 die() { echo "STOP: $*" >&2; exit 1; }
-usage="usage: init-design-repo.sh --repo <github link or owner/name> --product <slug> --designer <login> --product-manager <login> [--dev-team <team-slug>] [--dir <path>] [--apply|--verify]"
-link= product= designer= pm= team= dir= mode=check
+usage="usage: init-design-repo.sh --repo <link> --product <slug> --designer 'Name <email> [@login]' --product-manager 'Name <email> [@login]' [--dev-team <team>] [--host github|gitlab|other] [--dir <path>] [--apply|--verify]"
+link= product= designer= pm= team= dir= kind= mode=check
 while [ $# -gt 0 ]; do
+  case "$1" in --apply) mode=apply; shift; continue ;; --verify) mode=verify; shift; continue ;; esac
+  [ $# -ge 2 ] || die "$usage"
+  case "$2" in *$'\n'*) die "$1 must be a single line" ;; esac
   case "$1" in
-    --apply) mode=apply; shift; continue ;; --verify) mode=verify; shift; continue ;;
-    --repo|--product|--designer|--product-manager|--dev-team|--dir) [ $# -ge 2 ] || die "$usage" ;;
-    *) die "$usage" ;;
-  esac
-  case "$1" in
-    --repo) link=$2 ;; --product) product=$2 ;; --designer) designer=${2#@} ;;
-    --product-manager) pm=${2#@} ;; --dev-team) team=$2 ;; --dir) dir=$2 ;;
+    --repo) link=$2 ;; --product) product=$2 ;; --designer) designer=$2 ;; --product-manager) pm=$2 ;;
+    --dev-team) team=$2 ;; --host) kind=$2 ;; --dir) dir=$2 ;; *) die "$usage" ;;
   esac
   shift 2
 done
-repo=${link%/}; repo=${repo%.git}; repo=${repo#https://github.com/}; repo=${repo#http://github.com/}; repo=${repo#github.com/}; repo=${repo#git@github.com:}
-[[ "$repo" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*/[A-Za-z0-9._-]+$ ]] || die "--repo must be a GitHub repo link like https://github.com/<owner>/<name>: '$link'"
-org=${repo%%/*}; name=${repo#*/}
-slug() { [[ "$2" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || die "$1 is missing or not a valid name: '$2'"; }
-slug --product "$product"; slug --designer "$designer"; slug --product-manager "$pm"
-[ -z "$team" ] || slug --dev-team "$team"
-dir=${dir:-$PWD/$name}; case "$dir" in /*) ;; *) dir="$PWD/${dir#./}" ;; esac
+. "$(dirname "$0")/host.sh" || die "host.sh not found"
+host_init "$link" "$kind" || die "--repo must be a repo link like https://<host>/<owner>/<name> or git@<host>:<owner>/<name>.git: '$link'"
+[[ "$product" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]] || die "--product is missing or not a valid name: '$product'"
+person() { # flag value -> sets P_NAME P_EMAIL P_LOGIN
+  local re='^([^<>@,]*[^<>@, ]) *<([^<>@ ]+@[^<> ]+)>( +@?([A-Za-z0-9][A-Za-z0-9_.-]*))?$'
+  [[ "$2" =~ $re ]] || die "$1 must be 'Name <email> @login': '$2'"
+  P_NAME=${BASH_REMATCH[1]}; P_EMAIL=${BASH_REMATCH[2]}; P_LOGIN=${BASH_REMATCH[4]}
+  [ "$HOST_KIND" = other ] || [ -n "$P_LOGIN" ] || die "$1 needs the person's $(host_label) login: 'Name <email> @login'"
+}
+person --designer "$designer"; D_NAME=$P_NAME D_EMAIL=$P_EMAIL D_LOGIN=$P_LOGIN
+person --product-manager "$pm"; M_NAME=$P_NAME M_EMAIL=$P_EMAIL M_LOGIN=$P_LOGIN
+[ -z "$team" ] || [[ "$team" =~ ^[A-Za-z0-9][A-Za-z0-9_./-]*$ ]] || die "--dev-team is not a valid name: '$team'"
+dir=${dir:-$PWD/$REPO_NAME}; case "$dir" in /*) ;; *) dir="$PWD/${dir#./}" ;; esac
 scaffold="$(cd "$(dirname "$0")/../scaffolds/design-repo" && pwd)" || die "scaffold not found"
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
-reviews=1; [ "$(lower "$designer")" = "$(lower "$pm")" ] && reviews=0
+same=0; [ "$(lower "$D_EMAIL")" = "$(lower "$M_EMAIL")" ] && same=1
+reviews=1; [ $same = 1 ] && reviews=0
 
 # 1. Preflight: read-only
-command -v gh >/dev/null || die "install the GitHub CLI (gh)"
-gh auth status >/dev/null 2>&1 || die "run: gh auth login"
-me=$(gh api user -q .login) || die "could not read your GitHub login"
-kind=$(gh api "users/$org" -q .type 2>/dev/null) || die "no GitHub account $org, or GitHub can't be reached"
-for u in "$designer" "$pm"; do gh api "users/$u" >/dev/null 2>&1 || die "no GitHub user $u"; done
-out=$(gh api "repos/$repo" -q .private 2>&1) || case "$out" in
-  *"HTTP 404"*) die "$repo not found, or you can't see it. Create it on GitHub first (empty: no README, licence or .gitignore), then give its link." ;;
-  *) die "could not read $repo: $out" ;; esac
-[ "$out" = true ] && vis=private || vis=public
-myrole=$(gh api "repos/$repo/collaborators/$me/permission" -q .role_name 2>/dev/null) || myrole=
-case "$myrole" in admin|maintain|write) ;; *) die "you ($me) need write access to $repo to push the scaffold. Run this as the person who created it, or have an admin give you Write first." ;; esac
-if [ "$kind" = Organization ]; then
-  [ -n "$team" ] || die "--dev-team is needed for an organization"
-  gh api "orgs/$org/teams/$team" >/dev/null 2>&1 || die "team $org/$team not found, or not visible to you"
-  base=$(gh api "orgs/$org" -q '.default_repository_permission // ""' 2>/dev/null) || base=
-  plan=$(gh api "orgs/$org" -q '.plan.name // ""' 2>/dev/null) || plan=
-else
-  team= base=
-  plan=$( [ "$(lower "$me")" = "$(lower "$org")" ] && gh api user -q '.plan.name // ""' 2>/dev/null) || plan=
-  echo "WARN: $org is a personal account. It has no teams and no read-only role: anyone you add can write,"
-  echo "      and the pipeline would accept their commits as design decisions. Developers are not added."
-  [ "$vis" = public ] || echo "WARN: so developers can't read this private repo unless you add them with write access."
+command -v git >/dev/null || die "install git"
+r=$(host_cli_ready); [ -z "$r" ] || die "$r"
+known=0; [ "$HOST_KIND" = other ] || known=1
+if [ $known = 1 ]; then
+  me=$(host_me); [ -n "$me" ] || die "could not read your $(host_label) login"
+  for u in "$D_LOGIN" "$M_LOGIN"; do host_user_exists "$u" || die "no $(host_label) user $u"; done
 fi
-protect=yes
-if [ "$vis" = private ] && [ "$plan" = free ]; then
-  protect=no
-  echo "WARN: $org is on GitHub's free plan, which can't protect a private repo's main."
-  echo "      Nothing will stop a direct push or an unapproved merge to main."
+state=$(host_repo_state) || die "can't reach $GIT_URL. Create the repo on $(host_label) first (empty: no README, licence or .gitignore), check that your git can push to it, then give its link. Git said: $state"
+case "$state" in
+  empty) ;; "# CLAUDE.md: system design"*) state=scaffolded ;;
+  *) die "$REPO_PATH has content and is not a design repo. Give the link of a new, empty repo (no README, licence or .gitignore)." ;;
+esac
+protect=yes nskind="?" base= myrole=
+if [ $known = 1 ]; then
+  myrole=$(host_role "$me")
+  case "$myrole" in admin|maintain|write) ;; *) die "you ($me) need write access to $REPO_PATH to push the scaffold. Run this as the person who created it, or have an admin give you write first." ;; esac
+  nskind=$(host_ns_kind)
 fi
-if first=$(gh api "repos/$repo/contents/CLAUDE.md" -H 'Accept: application/vnd.github.raw' 2>/dev/null); then
-  case "$first" in "# CLAUDE.md: system design"*) state=scaffolded ;; *) die "$repo has content and is not a design repo. Give the link of a new, empty repo." ;; esac
-elif [ "$(gh api "repos/$repo/branches" -q length 2>/dev/null)" = 0 ]; then state=empty
-else die "$repo has content and is not a design repo. Give the link of a new, empty repo (no README, licence or .gitignore)."; fi
-if [ "$state" = empty ]; then
-  [ -z "$(gh api "repos/$repo/rules/branches/main" -q '.[].type' 2>/dev/null)" ] || \
-    die "main already has rules, so the scaffold can't be pushed. Disable the ruleset, rerun, then turn it back on when asked."
-  [ ! -e "$dir" ] || [ -z "$(ls -A "$dir" 2>/dev/null)" ] || die "$dir already exists and is not empty"
-fi
+case "$HOST_KIND" in
+  github)
+    if [ "$nskind" = org ]; then
+      [ -n "$team" ] || die "--dev-team is needed for an organization"
+      host_team_exists "$team" || die "team $REPO_NS/$team not found, or not visible to you"
+      base=$(host_base_permission)
+    else
+      team=
+      echo "WARN: $REPO_NS is a personal account. It has no teams and no read-only role: anyone you add can write,"
+      echo "      and the pipeline would accept their commits as design decisions. Developers are not added."
+      [ "$(host_visibility)" = public ] || echo "WARN: so developers can't read this private repo unless you add them with write access."
+    fi
+    if host_free_private; then
+      protect=no
+      echo "WARN: $REPO_NS is on GitHub's free plan, which can't protect a private repo's main."
+      echo "      Nothing will stop a direct push or an unapproved merge to main."
+    fi
+    if [ "$state" = empty ] && [ "$(host_branch main | cut -d' ' -f1-3)" != "0 0 0" ]; then
+      die "main already has rules, so the scaffold can't be pushed. Disable the ruleset, rerun, then turn it back on when asked."
+    fi ;;
+  gitlab)
+    [ -n "$team" ] || die "--dev-team is needed: the full path of the developers' group, like <group>/devs"
+    host_team_exists "$team" || die "group $team not found, or not visible to you"
+    if [ "$state" = empty ] && [ "$(host_branch main | cut -d' ' -f1)" = 1 ]; then
+      die "main is already protected with 'Allowed to push: No one', so the scaffold can't be pushed. Unprotect it, rerun, then protect it when asked."
+    fi ;;
+  other)
+    echo "WARN: $HOST_DOMAIN is not GitHub or GitLab, so access can't be read back. You will confirm each item yourself."
+    echo "WARN: the pipeline's steps after setup (design PR, finding issues, merges) need GitHub today."
+    team=${team:-developers} ;;
+esac
+[ "$HOST_KIND" = gitlab ] && echo "WARN: the pipeline's steps after setup (design PR, finding issues, merges) need GitHub today."
+if [ "$state" = empty ] && [ -e "$dir" ] && [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then die "$dir already exists and is not empty"; fi
 
 access_plan() {
-  local s="https://github.com/$repo/settings"
-  echo "ACCESS TO SET on GitHub, in this order (keep your own role as it is):"
-  if [ "$protect" = yes ]; then
-    echo "  1. $s/rules > New branch ruleset"
-    echo "     name pipeline-main, enforcement Active, target: Include default branch, no bypass list"
-    echo "     rules: Restrict deletions; Block force pushes; Require a pull request before merging"
-    echo "            with Required approvals = $reviews and Dismiss stale approvals when new commits are pushed"
-  else
-    echo "  1. (skip: main can't be protected on this plan)"
-  fi
-  if [ -n "$team" ]; then echo "  2. $s/access > Add teams: $team, role Triage"
-  else echo "  2. (no developers team: personal account)"; fi
-  local who=
-  for u in "$designer" "$pm"; do [ "$(lower "$u")" = "$(lower "$me")" ] || who="$who${who:+ and }$u"; done
-  [ -z "$who" ] || echo "  3. $s/access > Add people: $who, role Write"
-  [ "$myrole" != admin ] || echo "  4. Optional, last: lower yourself ($me) from Admin to Write there. Admin can change these rules; after this only an org owner can."
-  [ "$kind" != Organization ] || [ "$base" = read ] || [ "$base" = none ] || \
-    echo "  5. https://github.com/organizations/$org/settings/member_privileges > Base permissions: Read or No permission (now '${base:-unknown}')"
+  local W T who= n=1
+  W=$(host_role_name write); T=$(host_role_name triage)
+  for p in "$D_LOGIN:$D_NAME" "$M_LOGIN:$M_NAME"; do
+    [ $known = 1 ] && [ "$(lower "${p%%:*}")" = "$(lower "$me")" ] && continue
+    who="$who${who:+ and }$( [ -n "${p%%:*}" ] && echo "${p%%:*}" || echo "${p#*:}")"
+  done
+  [ $same = 1 ] && who=${who%% and *}
+  echo "ACCESS TO SET on $(host_label), in this order (keep your own role as it is):"
+  case "$HOST_KIND" in
+    github)
+      if [ "$protect" = yes ]; then
+        echo "  $n. Protect main"; n=$((n+1))
+        host_howto ruleset pipeline-main "Include default branch" "Restrict deletions; Block force pushes; Require a pull request before merging with Required approvals = $reviews and Dismiss stale approvals when new commits are pushed"
+      fi ;;
+    gitlab)
+      echo "  $n. Protect main (GitLab protected it by default; change it to this)"; n=$((n+1))
+      host_howto protect main "No one" "Developers + Maintainers"
+      [ $reviews = 0 ] || { echo "  $n. Require approval"; n=$((n+1)); host_howto approvals "$reviews"; } ;;
+    other)
+      echo "  $n. Protect main: changes only through a merge request or pull request, $reviews approval(s), stale approvals removed on new commits, no force-push, no deletion"; n=$((n+1)) ;;
+  esac
+  echo "  $n. Developers: $T"; n=$((n+1)); host_howto team "$team" "$T"
+  [ -z "$who" ] || { echo "  $n. System designer and product management: $W"; n=$((n+1)); host_howto people "$who" "$W"; }
+  [ "$HOST_KIND" = other ] && { echo "  $n. Make sure nobody else can push, and create the issue label: finding"; n=$((n+1)); }
+  [ "$nskind" = org ] && [ "$HOST_KIND" = github ] && { [ "$base" = read ] || [ "$base" = none ] || {
+    echo "  $n. Organization base permission: Read or No permission (now '${base:-unknown}')"; n=$((n+1))
+    echo "     https://github.com/organizations/$REPO_NS/settings/member_privileges"; }; }
+  case "$myrole" in admin|maintain) echo "  $n. Optional, last: lower yourself ($me) to $W. Your current role can change these rules." ;; esac
 }
 
 if [ "$mode" = check ]; then
   cat <<PLAN
 PLAN OF CHANGES
-  repo         $repo ($vis) [$state]
+  repo         $REPO_PATH on $(host_label) [$state]
   local folder $dir
-  agent does   $( [ "$state" = empty ] && echo "push the scaffold and the finding label" || echo "nothing: already scaffolded" )
+  agent does   $( [ "$state" = empty ] && echo "push the scaffold$( [ $known = 1 ] && echo " and the finding label")" || echo "nothing: already scaffolded" )
 PLAN
   access_plan
   echo "Nothing was changed. Rerun with --apply to push the scaffold."
@@ -106,68 +135,71 @@ PLAN
 fi
 
 # 2. Scaffold (apply)
-g() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
-url=${PIPELINE_GIT_URL:-https://github.com/$repo.git}
+fill() { # name email login
+  printf '%s, %s%s' "$1" "$2" "$( [ -n "$3" ] && printf ', @%s' "$3")"
+}
 if [ "$mode" = apply ]; then
   if [ "$state" = empty ]; then
     mkdir -p "$dir" && cp -R "$scaffold/." "$dir/" && find "$dir" -name .DS_Store -delete || die "could not copy the scaffold"
+    export F_D F_M F_P="$product"
+    F_D=$(fill "$D_NAME" "$D_EMAIL" "$D_LOGIN"); F_M=$(fill "$M_NAME" "$M_EMAIL" "$M_LOGIN")
     for f in CLAUDE.md prd.md; do
-      sed -e "s/<product>/$product/g" \
-          -e "s/^\(- \*\*System designer:\*\* @\)<github-handle>/\1$designer/" \
-          -e "s/^\(- \*\*Product management:\*\* @\)<github-handle>/\1$pm/" "$dir/$f" > "$dir/$f.tmp" && mv "$dir/$f.tmp" "$dir/$f" || die "could not fill $f"
+      awk '{ gsub(/<product>/, ENVIRON["F_P"]) }
+           index($0, "- **System designer:** <name>, <email>, @<login>.") == 1 { sub(/<name>, <email>, @<login>/, ENVIRON["F_D"]) }
+           index($0, "- **Product management:** <name>, <email>, @<login>.") == 1 { sub(/<name>, <email>, @<login>/, ENVIRON["F_M"]) }
+           { print }' "$dir/$f" > "$dir/$f.tmp" && mv "$dir/$f.tmp" "$dir/$f" || die "could not fill $f"
     done
     git -C "$dir" init -q -b main && git -C "$dir" add -A && git -C "$dir" commit -qm "Scaffold system design" || die "could not commit"
-    git -C "$dir" remote add origin "$url" && g -C "$dir" push -q -u origin main || die "could not push. Remove $dir and rerun."
+    git -C "$dir" remote add origin "$GIT_URL" && host_git -C "$dir" push -q -u origin main || die "could not push. Check that you can push to $GIT_URL, remove $dir and rerun."
     echo "PASS: scaffold pushed to main"
-  elif [ ! -e "$dir" ]; then g clone -q "$url" "$dir" && echo "PASS: cloned to $dir" || die "could not clone"
+  elif [ ! -e "$dir" ]; then host_git clone -q "$GIT_URL" "$dir" && echo "PASS: cloned to $dir" || die "could not clone"
   else echo "PASS: already scaffolded"; fi
-  gh label create finding -R "$repo" --force >/dev/null 2>&1 && echo "PASS: label finding" || echo "FAIL: label finding"
+  host_create_label finding; case $? in 0) echo "PASS: label finding" ;; 2) ;; *) echo "FAIL: label finding" ;; esac
   access_plan
   echo "NEXT: set the access above, then run --verify"
   exit 0
 fi
 
 # 3. Verify: read back everything, change nothing
-[ "$state" = scaffolded ] || die "$repo is not scaffolded yet; run --apply first"
-bad=0; row() { printf '  %-6s %-34s %-22s %s\n' "$1" "$2" "$3" "$4"; [ "$1" = FAIL ] && bad=1; return 0; }
-role() { gh api "repos/$repo/collaborators/$1/permission" -q .role_name 2>/dev/null || echo "?"; }
-echo "ACCESS CHECK for $repo"
+[ "$state" = scaffolded ] || die "$REPO_PATH is not scaffolded yet; run --apply first"
+bad=0 asks=0
+row() { printf '  %-6s %-40s %-18s %s\n' "$1" "$2" "$3" "$4"; case "$1" in FAIL) bad=1 ;; ASK) asks=1 ;; esac; return 0; }
+v() { # label should is
+  case "$3" in "?") row ASK "$1" "$2" "confirm by hand" ;; na) row WARN "$1" "$2" "not on this plan (GitLab Premium)" ;;
+    "$2") row PASS "$1" "$2" "$3" ;; *) row FAIL "$1" "$2" "$3" ;; esac
+}
+onoff() { case "$1" in 1) echo on ;; 0) echo off ;; *) echo "$1" ;; esac; }
+echo "ACCESS CHECK for $REPO_PATH on $(host_label)"
 row RESULT "ITEM" "SHOULD BE" "IS"
-for u in "$designer" "$pm"; do
-  r=$(role "$u")
-  case "$r" in write|maintain) row PASS "$u" write "$r" ;;
-    admin) row WARN "$u" write "admin (can change the rules)" ;;
-    *) row FAIL "$u" write "${r:-none} (an invited person must accept first)" ;; esac
+for p in "$D_LOGIN|$D_NAME" "$M_LOGIN|$M_NAME"; do
+  [ $same = 1 ] && [ "$p" = "$M_LOGIN|$M_NAME" ] && continue
+  l=${p%%|*}; n=${p#*|}
+  if [ $known = 0 ]; then row ASK "$n" write "confirm by hand"; continue; fi
+  r=$(host_role "$l")
+  case "$r" in write|maintain) row PASS "$l" write "$r" ;; admin) row WARN "$l" write "admin (can change the rules)" ;;
+    "") row WARN "$l" write "can't read; check by hand" ;; *) row FAIL "$l" write "${r:-none} (an invited person must accept first)" ;; esac
 done
-if [ -n "$team" ]; then
-  t=$(gh api "repos/$repo/teams" -q ".[] | select(.slug==\"$team\") | .permission" 2>/dev/null) || t="?"
-  case "$t" in triage) row PASS "team $team" triage "$t" ;;
-    "?") row WARN "team $team" triage "can't read; check by hand" ;;
-    *) row FAIL "team $team" triage "${t:-no access}" ;; esac
+[ -z "$team" ] || v "developers ($team)" triage "$(host_team_role "$team")"
+[ "$nskind" = org ] && [ "$HOST_KIND" = github ] && case "$base" in read|none) row PASS "org base permission" "read or none" "$base" ;;
+  "") row WARN "org base permission" "read or none" "can't read; check by hand" ;; *) row FAIL "org base permission" "read or none" "$base" ;; esac
+w=$(host_writers)
+if [ "$w" = "?" ]; then row ASK "nobody else can push" yes "confirm by hand"
+else
+  others=
+  for x in $w; do case "$(lower "${x%%:*}")" in "$(lower "$D_LOGIN")"|"$(lower "$M_LOGIN")") ;; *) others="$others $x" ;; esac; done
+  [ -z "$others" ] && row PASS "other people who can push" none none || row WARN "other people who can push" none "${others# } (owners always can)"
 fi
-if [ "$kind" = Organization ]; then
-  case "$base" in read|none) row PASS "org base permission" "read or none" "$base" ;;
-    "") row WARN "org base permission" "read or none" "can't read; check by hand" ;;
-    *) row FAIL "org base permission" "read or none" "$base" ;; esac
-fi
-others=
-for w in $(gh api --paginate "repos/$repo/collaborators" -q '.[] | select(.permissions.push) | .login' 2>/dev/null); do
-  case "$(lower "$w")" in "$(lower "$designer")"|"$(lower "$pm")") ;; *) others="$others $w($(role "$w"))" ;; esac
-done
-[ -z "$others" ] && row PASS "other people who can write" none none || row WARN "other people who can write" none "${others# } (org owners always can)"
-rules=$(gh api "repos/$repo/rules/branches/main" 2>/dev/null) || rules="[]"
-has() { printf '%s' "$rules" | grep -q "\"type\": *\"$1\""; }
 if [ "$protect" = no ]; then row WARN "main protection" "not possible (free plan)" "-"
 else
-  has deletion && row PASS "main: no deletion" on on || row FAIL "main: no deletion" on off
-  has non_fast_forward && row PASS "main: no force-push" on on || row FAIL "main: no force-push" on off
-  if has pull_request; then
-    n=$(gh api "repos/$repo/rules/branches/main" -q '[.[] | select(.type=="pull_request") | .parameters.required_approving_review_count] | max' 2>/dev/null)
-    d=$(gh api "repos/$repo/rules/branches/main" -q '[.[] | select(.type=="pull_request") | .parameters.dismiss_stale_reviews_on_push] | any' 2>/dev/null)
-    row PASS "main: pull request required" on on
-    [ "$n" = "$reviews" ] && row PASS "main: approvals required" "$reviews" "$n" || row FAIL "main: approvals required" "$reviews" "${n:-?}"
-    [ "$d" = true ] && row PASS "main: dismiss stale approvals" on on || row FAIL "main: dismiss stale approvals" on off
-  else row FAIL "main: pull request required" on off; fi
+  read -r pr nf nd ap ds <<<"$(host_branch main)"
+  v "main: changes only by reviewed merge" on "$(onoff "$pr")"
+  v "main: no force-push" on "$(onoff "$nf")"
+  v "main: no deletion" on "$(onoff "$nd")"
+  v "main: approvals required" "$reviews" "$ap"
+  [ $reviews = 0 ] || v "main: stale approvals removed" on "$(onoff "$ds")"
 fi
-[ $bad = 0 ] && echo "MATCHES: ask the human to confirm this is the access they intend" || { echo "MISMATCH: fix the FAIL rows on GitHub, then run --verify again"; access_plan; }
-exit $bad
+[ $known = 1 ] || row ASK "issue label finding" exists "confirm by hand"
+if [ $bad = 1 ]; then echo "MISMATCH: fix the FAIL rows, then run --verify again"; access_plan; exit 1; fi
+[ $asks = 1 ] && echo "CONFIRM EACH ASK ROW: they can't be read on $(host_label); ask the human to confirm each one, then confirm the rest" \
+  || echo "MATCHES: ask the human to confirm this is the access they intend"
+exit 0
