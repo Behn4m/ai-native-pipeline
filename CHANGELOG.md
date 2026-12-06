@@ -2,6 +2,14 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
+## 0.5.0 — 2026-12-06
+
+Setup is semi-automatic: the human creates repos and sets access, the agent checks it. Fixes N1 from the second HomeHub simulation, where `init-design` lowered the person running it from admin to write and then couldn't finish.
+
+- `/pipeline:init-design` and `/pipeline:init-code` take the link of an empty repo the human created. They push the scaffold (and, for a code repo, the design submodule and the findings archive), then list the access to set with links to the GitHub settings pages, in a safe order. `--verify` reads access back and shows what each item should be and what it is; setup is done when the human confirms it. The agent never creates a repo or changes access, so it needs only write.
+- `--owner`, `--visibility` and `--name` are gone; owner, name and visibility come from the repo link.
+- Fix: a relative `--dir` no longer gives a false `FAIL` for the design submodule.
+
 ## 0.4.0 — 2026-12-01
 
 Set up a new product from scratch: design repo, first PRD and code repos.

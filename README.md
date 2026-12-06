@@ -43,15 +43,15 @@ The full flow is in [diagrams/ai-native-development-pipeline.drawio](diagrams/ai
 
 ## Start a product
 
-Follow these in order. A command shows its plan and changes GitHub only after you confirm.
+Follow these in order. You create each repo on GitHub and set its access yourself; the command pushes the starting files, tells you exactly which access to set, reads it back and asks you to confirm it. It never creates a repo or changes access.
 
 | # | Who | Command | Result |
 |---|---|---|---|
 | 1 | Everyone | install the plugin | `/pipeline:` commands available |
-| 2 | Product management or System designer | `/pipeline:init-design` | Design repo with access and protection |
+| 2 | Product management or System designer | create the repo, then `/pipeline:init-design` | Design repo with access and protection, confirmed |
 | 3 | Product management | fill in `prd.md`, then `/pipeline:prd` | First PRD reviewed, approved and merged |
 | 4 | System designer | `/pipeline:design <project>` | First system design, approved |
-| 5 | Developers | `/pipeline:init-code` | One code repo per run |
+| 5 | Developers | create the repo, then `/pipeline:init-code` | One code repo per run |
 | 6 | Developers | `/pipeline:spec` and on | The first project, built |
 
 ### 1. Install the plugin
@@ -65,27 +65,30 @@ Once per machine, in Claude Code:
 
 Type `/pipeline:` to check that the commands are listed. You also need `git` and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
 
-**Recommended:** a GitHub organization with a developers' team, whose base permission is read or none, on a plan that can protect a private repo's branches. The two `init` commands check your account, apply what it supports, and warn and continue for the rest:
+**Recommended:** a GitHub organization with a developers' team, whose base permission is read or none, on a plan that can protect a private repo's branches. The two `init` commands check your account, list only the access it supports, and warn and continue for the rest:
 
 | Account | What is missing |
 |---|---|
-| Free plan, private repo | Branches can't be protected: nothing stops a direct push to `main`, an unapproved merge, or deleting the findings archive. After upgrading, rerun the command to protect them. |
+| Free plan, private repo | Branches can't be protected: nothing stops a direct push to `main`, an unapproved merge, or deleting the findings archive. After upgrading, protect them and rerun the command with its check. |
 | Personal account | No teams and no read-only role, so developers are not added. Anyone you add to the design repo can write, and the pipeline would accept their commits as design decisions. |
 
 ### 2. Create the design repo
 
-Once per product. Run `/pipeline:init-design`. It asks for the product name, GitHub owner, private or public, the System designer, product management and the developers' team. Then it:
+Once per product.
 
-- creates `<product>-design` from the scaffold, with the product name and both GitHub handles filled in;
-- sets access (organizations):
+1. Create an empty repo on GitHub (no README, licence or .gitignore), for example `<product>-design`. You become its admin.
+2. Run `/pipeline:init-design`. It asks for the repo's link, the product name, the System designer, product management and the developers' team. Then it pushes the scaffold, with the product name and both GitHub handles filled in, and the `finding` label.
+3. It lists the access to set, with a link to each GitHub settings page, in a safe order: protect `main`, add the team, add the people. Set it, and say when it is done:
 
-  | Who | Access | Can |
-  |---|---|---|
-  | System designer, product management | write | change `prd.md` and the design, approve the design, decide findings |
-  | Developers' team | triage | read, open issues, label and assign them; not push or approve a design |
+   | Who | Access | Can |
+   |---|---|---|
+   | System designer, product management | write | change `prd.md` and the design, approve the design, decide findings |
+   | Developers' team | triage | read, open issues, label and assign them; not push or approve a design |
 
-- protects `main`: pull requests only, with one approval when the two roles are held by two people;
-- reads the settings back and reports what passed, failed or is pending. It is safe to rerun.
+   `main` is protected: pull requests only, with one approval when the two roles are held by two people, stale approvals dismissed, no force-push, no deletion.
+4. It reads everything back and shows a table of what each item should be and what it is. Fix any `FAIL` row and it checks again. When all match, it asks you to confirm that this is the access you intend; a warning, such as you staying admin, needs its own yes. It is safe to rerun.
+
+The command needs only write access, so it can't lock you out. Keep your own role until the end; lowering yourself from admin to write is optional and last.
 
 Write access is how the pipeline knows who holds the two roles. Organization owners and repo admins always have it too; the command names them. Invited people must accept before they have access.
 
@@ -104,13 +107,13 @@ Write access is how the pipeline knows who holds the two roles. Organization own
 
 ### 5. Create the code repos
 
-The developers decide which code repos the subsystems need and what they are called. For each one, a developer runs `/pipeline:init-code`. It asks for the design repo and branch, the subsystem, the repo name, the owner, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
+The developers decide which code repos the subsystems need and what they are called. For each one, a developer creates an empty repo on GitHub and runs `/pipeline:init-code`. It asks for the repo's link, the design repo and branch, the subsystem, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
 
-- creates the repo from the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and the commands filled in;
+- pushes the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and the commands filled in;
 - adds the design repo as the read-only `design/` submodule;
 - creates the findings archive, branch `pipeline/findings`;
-- gives **write** to the developers' team (organizations);
-- protects `main` (pull requests only) and the findings archive (no force-push, no deletion);
+- lists the access to set: protect `main` (pull requests only) and the findings archive (no force-push, no deletion, no pull request rule), and give **write** to the developers' team (organizations);
+- reads it back, shows what each item should be and what it is, and asks you to confirm it;
 - offers to post the repo on the design PR, so the System designer can fill the Repo column of `components.md`.
 
 Run it again when a later project adds a subsystem. Fill any `<command>` left in the repo's `CLAUDE.md` before building.
