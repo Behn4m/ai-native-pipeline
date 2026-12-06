@@ -6,7 +6,7 @@ disable-model-invocation: true
 Run in a **code repo**.
 
 1. Read `docs/plan.md`. If its `status` is not `approved`, stop and say green light is missing. If `docs/plan.md` or `.pipeline/verify-report.md` has uncommitted changes, commit them (`plan approved`) and push; this records the green light.
-2. Confirm `design_sha` in the spec matches `git -C design rev-parse HEAD`. If not, stop and ask the human to rerun `/pipeline:spec`.
+2. Confirm `design_sha` in the spec matches `git -C design rev-parse HEAD`. If not, stop and ask the human to rerun `/pipeline:spec`. Then check for a design update made by another repo's finding: `git -C design fetch -q origin` and compare `design_sha` with `origin/<design_branch>`. If the branch moved, list the IDs it changed (`git -C design diff <design_sha> origin/<design_branch>`: `AC-`, `CMP-`, `DF-`, `UF-`, `CON-` IDs in changed rows) and the plan tasks that map any of them. Do not work on those tasks until this repo takes the update (`/pipeline:spec`, step 12); other tasks may continue. Tell the human which tasks wait and why.
 3. Run `${CLAUDE_PLUGIN_ROOT}/scripts/attach-findings.sh`. If it reports `unreachable`, stop: open findings cannot be ruled out. Then read the findings in `.pipeline/findings/<project>/` (project = `design_branch` in the spec without `design/`):
    - `open`: do not work on the affected task. Work on other tasks, or stop if none are left.
    - `decided`, scope `local`: implement the decision in the affected task.

@@ -2,9 +2,9 @@
 
 This description is the permanent record of the decision. System design docs hold no history.
 
-**Linear project:** <link>
+**Task manager project:** <link>
 **PRD change:** <what this project adds or changes in `prd.md`, citing AC IDs>
-**Design findings:** <this project's finding issues (label `project:<project>`): #n, #n, or none>
+**Design findings:** <this project's finding issues (label `project:<project>`) and their outcome from `verification/<project>.md`: #n resolved, #n deferred to <project>, #n known issue, or none>
 **System designer approval:** this PR stays a draft until the System designer marks it ready for review; code repos start only after that.
 
 ### Milestones

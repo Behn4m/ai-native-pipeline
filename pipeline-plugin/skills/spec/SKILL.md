@@ -37,7 +37,7 @@ The submodule was fetched and checked out at `$branch` before this skill loaded.
 5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run `/pipeline:finding` for each problem you find, then stop.
 6. Run `${CLAUDE_PLUGIN_ROOT}/scripts/attach-findings.sh`. If it reports `unreachable`, say in the report that findings could not be checked. If an archive exists, then for every `decided` design finding of this project whose decision commit is in the design commit above (`git -C design merge-base --is-ancestor <decision sha> HEAD`):
    - Set `status: applied`.
-   - If its issue is still open, close it as completed with a comment `Applied in <repo> at design <sha short>; covered by <decision sha short>` (`gh issue close <url> --reason completed --comment ...`). Close only issues this repo opened, only for a decision commit that references the issue and is in this design version; never on your own judgment.
+   - Never close its issue: the System designer closes it after their system-level check (`/pipeline:verify-system`, step 11).
    - A duplicate finding is applied when its original's decision commit is in this design version; its issue is already closed.
    - If an issue you marked applied has been reopened, set the finding back to `open` and tell the human.
    Commit and push the archive.

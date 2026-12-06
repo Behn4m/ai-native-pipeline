@@ -6,7 +6,7 @@
 
 - **Subsystem:** <frontend / backend / app / hw / ...>
 - **Owned components:** <CMP IDs from design/components.md>
-- **Linear project:** <link>
+- **Task manager project:** <link>
 
 ## Rules
 

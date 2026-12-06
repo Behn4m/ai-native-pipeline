@@ -10,7 +10,7 @@ Agents write code fast, but on their own they drift. They make up interfaces, wo
 - **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule and imports its `CLAUDE.md`, so all agents share the same system model.
 - **Spec before code.** Each agent turns the system design into a subsystem spec and a plan before it writes any code. An independent reviewer checks the plan against the system design.
 - **Findings, not workarounds.** When an agent finds a gap or contradiction, it records it in a findings archive and pauses the affected task. A gap in the system design becomes an issue in the design repo with a suggested fix; the System designer decides by committing a design change or closing the issue as a duplicate or not planned, and each code repo takes the design update when its progress allows. Local gaps are decided in the repo. A reviewer checks the code matches the design before it merges.
-- **Humans at the gates.** Product management sets the scope, owns `prd.md`, decides local findings, gives green light and confirms merges. The System designer approves the system design and decides design findings. Developers choose the code repos and run the sessions in them. GitHub access decides who holds which role. Agents do everything in between.
+- **Humans at the gates.** Product management sets the scope, owns `prd.md`, decides local findings, gives green light and approves the design PR for merge. The System designer approves the system design and decides design findings. Developers choose the code repos and run the sessions in them. GitHub access decides who holds which role. Agents do everything in between.
 - **Same method everywhere.** The pipeline ships as a Claude Code plugin:
   - Skills fix the procedure for each step.
   - Templates fix the output format.
@@ -113,7 +113,7 @@ Developers are listed in the design repo's `CLAUDE.md` by name, email and login,
 
 ### 4. Design the first project
 
-1. Product management creates the project and its milestones in Linear from [linear/project-template.md](linear/project-template.md).
+1. Product management creates the project and its milestones in the task manager (Linear, Jira or any other) from [task-manager/project-template.md](task-manager/project-template.md).
 2. The System designer runs `/pipeline:design <project>` in the design repo. The project's change is whatever `prd.md` says that the design docs don't reflect yet, so for a new product it is the whole PRD. The agent writes the design docs on `design/<project>` and opens a draft PR.
 3. The System designer reviews it and approves it by marking the PR **Ready for review**. Code repos can't start before that.
 
@@ -133,7 +133,7 @@ Run it again when a later project adds a subsystem. Fill any `<command>` left in
 
 ### 6. Build the first project
 
-1. Create one Linear issue per code repo per milestone from [linear/issue-template.md](linear/issue-template.md).
+1. Create one work item per code repo per milestone in the task manager from [task-manager/issue-template.md](task-manager/issue-template.md).
 2. Continue at step 3 of [Run a project through the pipeline](COOKBOOK.md#run-a-project-through-the-pipeline): `/pipeline:spec <subsystem> design/<project>` in each code repo.
 
 ## Start the next project
@@ -149,7 +149,7 @@ Each later project is a new update to `prd.md`, handed to the development teams.
 | `/pipeline:design <project>` | design repo | 2 |
 | `/pipeline:init-code` | anywhere | after 2 |
 | `/pipeline:spec <subsystem> design/<project>` | code repo | 3, 12 |
-| `/pipeline:plan <linear-issue>` | code repo | 4 |
+| `/pipeline:plan [work items]` | code repo | 4 |
 | `/pipeline:verify-plan` | code repo | 5 |
 | `/pipeline:build` | code repo | 7 |
 | `/pipeline:verify-sim`, `/pipeline:verify-real` | code repo | 8, 9 |
@@ -171,4 +171,4 @@ Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are hum
 | `diagrams/` | Pipeline diagram |
 | `simulations/` | Teaching runs of the pipeline: report and gaps per run |
 | `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks, setup scripts, and the starter files for new design and code repos (`scaffolds/`) |
-| `linear/` | Linear project and issue templates |
+| `task-manager/` | Project and work item templates for any task manager (Linear, Jira, ...) |

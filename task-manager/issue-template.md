@@ -1,6 +1,6 @@
-# Linear issue template
+# Work item template
 
-Create one issue per code repo per milestone.
+A work item is the task manager's unit of work: a Linear issue, a Jira story or task, a GitHub Projects item, or the like. Create one work item per code repo per milestone. The code repo has one plan for the whole project; each plan task names its milestone and work item.
 
 - **Title:** [<subsystem>] <what this delivers>
 - **Project / milestone:** <project> / <M>

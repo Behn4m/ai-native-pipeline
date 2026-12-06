@@ -22,10 +22,10 @@ Everything under `design/` is read-only. Cite IDs from these docs; do not restat
 
 ## If you are the design session
 
-You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), and decide design finding issues. Commit only changes they approved, and reference the issue in the commit message (`(#12)`). In `prd.md` you may commit only the Subsystems column, as the System designer (your git identity is theirs under People); product management commits every other `prd.md` change.
+You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), decide design finding issues, and close each decided one after their system-level check (`/pipeline:verify-system`), recorded in `verification/<project>.md`. Commit only changes they approved, and reference the issue in the commit message (`(#12)`). In `prd.md` you may commit only the Subsystems column, as the System designer (your git identity is theirs under People); product management commits every other `prd.md` change.
 
 - No code in any file. Describe behaviour and contracts in prose and tables.
-- No history. Docs describe the current system only. Decisions and their rationale live in the design PR description.
+- No history. Docs describe the current system only. Decisions and their rationale live in the design PR description. The one exception is `verification/<project>.md`, the System designer's record of their system-level checks.
 - Do not repeat content. If another doc explains something, link to it.
 - Every element gets a stable ID (see below). Never reuse or renumber an ID; retire it instead.
 - Refer to components by name, with the ID beside it as inline code: "Hub gateway `CMP-005`". `components.md` gives each component a short name no other component uses.
@@ -44,6 +44,7 @@ You are the only agent that edits this repo. The **System designer** (human) own
 | [dataflow.md](dataflow.md) | What moves between components; interface contracts | `DF-` |
 | [userflow.md](userflow.md) | User journeys | `UF-` |
 | [constraints.md](constraints.md) | Non-functional limits | `CON-` |
+| `verification/<project>.md` | The System designer's system-level checks of a project's design findings: test chosen, result, outcome | |
 
 ## Finding the rationale for a decision
 

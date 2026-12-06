@@ -43,4 +43,4 @@ For a `design` finding only:
 1. Stop work on the affected task. Do not edit code for it until the finding is decided. Other tasks may continue.
 2. Tell the human the finding ID, scope, one-line summary, options and recommendation.
    - **local**: ask product management which option they choose. When they answer in this conversation, write it under Decision, set `status: decided`, commit and push. The build may continue and implement it.
-   - **design**: say it is waiting for the System designer on the issue (link). Comments on the issue decide nothing. It is decided by a design-branch commit that references the issue, or by the System designer closing it as `duplicate` or `not planned`; `/pipeline:findings-sync` records which.
+   - **design**: say it is waiting for the System designer on the issue (link). Comments on the issue decide nothing. It is decided by a design-branch commit that references the issue, or by the System designer closing it as `duplicate` or `not planned`; `/pipeline:findings-sync` records which. A decided issue is closed only by the System designer, after their system-level check at step 11.

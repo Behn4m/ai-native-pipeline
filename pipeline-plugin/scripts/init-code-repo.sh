@@ -9,9 +9,9 @@
 #   --verify   read access back and compare it with what it should be
 set -uo pipefail
 die() { echo "STOP: $*" >&2; exit 1; }
-usage="usage: init-code-repo.sh --repo <link> --design <design repo link> --design-branch <design/project|main> --subsystem <name> [--dev-team <team>] [--host github|gitlab|other] [--build <cmd>] [--unit <cmd>] [--lint <cmd>] [--sim <cmd>] [--linear <url>] [--dir <path>] [--apply|--verify]"
+usage="usage: init-code-repo.sh --repo <link> --design <design repo link> --design-branch <design/project|main> --subsystem <name> [--dev-team <team>] [--host github|gitlab|other] [--build <cmd>] [--unit <cmd>] [--lint <cmd>] [--sim <cmd>] [--task-project <url>] [--dir <path>] [--apply|--verify]"
 link= design= branch= sub= team= dir= kind= mode=check
-export F_BUILD='<command>' F_UNIT='<command>' F_LINT='<command>' F_SIM='<command or procedure>' F_LINEAR='<link>'
+export F_BUILD='<command>' F_UNIT='<command>' F_LINT='<command>' F_SIM='<command or procedure>' F_TASK='<link>'
 while [ $# -gt 0 ]; do
   case "$1" in --apply) mode=apply; shift; continue ;; --verify) mode=verify; shift; continue ;; esac
   [ $# -ge 2 ] || die "$usage"
@@ -19,7 +19,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --repo) link=$2 ;; --design) design=$2 ;; --design-branch) branch=$2 ;; --subsystem) sub=$2 ;;
     --dev-team) team=$2 ;; --host) kind=$2 ;; --dir) dir=$2 ;;
-    --build) F_BUILD=$2 ;; --unit) F_UNIT=$2 ;; --lint) F_LINT=$2 ;; --sim) F_SIM=$2 ;; --linear) F_LINEAR=$2 ;;
+    --build) F_BUILD=$2 ;; --unit) F_UNIT=$2 ;; --lint) F_LINT=$2 ;; --sim) F_SIM=$2 ;; --task-project) F_TASK=$2 ;;
     *) die "$usage" ;;
   esac
   shift 2
@@ -140,7 +140,7 @@ fi
 if [ "$mode" = apply ]; then
   if [ "$state" = empty ]; then
     mkdir -p "$dir" && cp -R "$scaffold/." "$dir/" && find "$dir" -name .DS_Store -delete || die "could not copy the scaffold"
-    awk 'BEGIN { E["- **Subsystem:**"]="F_SUB"; E["- **Owned components:**"]="F_CMP"; E["- **Linear project:**"]="F_LINEAR"
+    awk 'BEGIN { E["- **Subsystem:**"]="F_SUB"; E["- **Owned components:**"]="F_CMP"; E["- **Task manager project:**"]="F_TASK"
                  E["- **Build:**"]="F_BUILD"; E["- **Unit tests:**"]="F_UNIT"; E["- **Lint:**"]="F_LINT"; E["- **Simulation:**"]="F_SIM" }
          /^# CLAUDE.md: / { print "# CLAUDE.md: " ENVIRON["F_NAME"]; next }
          { for (k in E) if (index($0, k " ") == 1) { print k " " ENVIRON[E[k]]; next } print }' "$dir/CLAUDE.md" > "$dir/CLAUDE.md.tmp" \
