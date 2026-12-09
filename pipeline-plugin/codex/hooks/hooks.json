@@ -1,0 +1,25 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "skill_dir=$(cd -P \"$(git rev-parse --show-toplevel)/.agents/skills/pipeline-spec\" && pwd) && exec \"$skill_dir/../../../scripts/check-design.sh\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "skill_dir=$(cd -P \"$(git rev-parse --show-toplevel)/.agents/skills/pipeline-spec\" && pwd) && exec \"$skill_dir/../../../scripts/guard-design.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

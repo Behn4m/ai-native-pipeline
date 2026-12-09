@@ -158,6 +158,10 @@ ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec .agents/skills/pipelin
 
 Launch Codex in the code repo. The skill follows the symlink to locate the pipeline root. Keep the local symlink out of commits. The skill's `agents/openai.yaml` has `allow_implicit_invocation: false`, so invoke it by name. For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
 
+To enable the same session-start and edit checks in Codex, keep the repo-local skill link above and install the [Codex hook config](pipeline-plugin/codex/hooks/hooks.json) as `.codex/hooks.json` in the code repo. If the repo already has one, merge the two hook definitions into it. Trust the project and review and enable the hooks with `/hooks`. The hook commands follow the skill link to the same Bash scripts that Claude Code calls.
+
+Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
+
 Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths. The Codex entry point in this pilot covers `spec`.
 
 ## Commands

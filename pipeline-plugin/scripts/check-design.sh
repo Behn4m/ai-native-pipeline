@@ -1,7 +1,8 @@
 #!/bin/bash
-# SessionStart: warn when the design branch moved since docs/spec.md was written,
+# Shared SessionStart: warn when the design branch moved since docs/spec.md was written,
 # and list findings that need attention. Never blocks; output is added to the session.
-root="${CLAUDE_PROJECT_DIR:-$PWD}"
+root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}"
+[ -n "$root" ] && cd "$root" || exit 0
 
 # Attach or update the findings archive first, so a fresh clone sees its findings.
 # Stay quiet when it is simply up to date or does not exist yet.
