@@ -171,11 +171,13 @@ v() { # label should is
 onoff() { case "$1" in 1) echo on ;; 0) echo off ;; *) echo "$1" ;; esac; }
 echo "ACCESS CHECK for $REPO_PATH on $(host_label)"
 row RESULT "ITEM" "SHOULD BE" "IS"
-if host_read_file main AGENTS.md >/dev/null; then
-  row PASS "AGENTS.md on main" present present
-else
-  row FAIL "AGENTS.md on main" present "missing or unreadable"
-fi
+agents_status=0
+host_read_file main AGENTS.md >/dev/null || agents_status=$?
+case "$agents_status" in
+  0) row PASS "AGENTS.md on main" present present ;;
+  2) row WARN "AGENTS.md on main" present "missing. Copy AGENTS.md from the design repo scaffold and submit it for review" ;;
+  *) row ASK "AGENTS.md on main" present "unreadable. Confirm by hand" ;;
+esac
 for p in "$D_LOGIN|$D_NAME" "$M_LOGIN|$M_NAME"; do
   [ $same = 1 ] && [ "$p" = "$M_LOGIN|$M_NAME" ] && continue
   l=${p%%|*}; n=${p#*|}

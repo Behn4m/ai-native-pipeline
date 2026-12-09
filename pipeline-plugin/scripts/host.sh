@@ -68,11 +68,20 @@ host_repo_state() {
 }
 
 # read one file of a branch with git alone (works on any host)
-host_read_file() { # branch path
-  local tmp out rc
+host_read_file() { # branch path; 0 read, 1 unreadable, 2 absent on the branch
+  local tmp entry out rc=1
   tmp=$(mktemp -d) || return 1
-  host_git clone -q --depth 1 -b "$1" "$GIT_URL" "$tmp/r" 2>/dev/null && out=$(cat "$tmp/r/$2" 2>/dev/null); rc=$?
-  rm -rf "$tmp"; [ $rc = 0 ] && printf '%s\n' "$out"
+  if host_git clone -q --depth 1 -b "$1" "$GIT_URL" "$tmp/r" 2>/dev/null \
+    && entry=$(git -C "$tmp/r" ls-tree HEAD -- "$2" 2>/dev/null); then
+    if [ -z "$entry" ]; then
+      rc=2
+    elif out=$(cat "$tmp/r/$2" 2>/dev/null); then
+      rc=0
+    fi
+  fi
+  rm -rf "$tmp"
+  [ "$rc" != 0 ] || printf '%s\n' "$out"
+  return "$rc"
 }
 
 host_visibility() {

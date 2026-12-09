@@ -160,6 +160,8 @@ ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec ~/.agents/skills/pipel
 
 Launch Codex in a subsystem code repo and invoke `$pipeline-spec` by name. The skill resolves the symlink to find the shared pipeline files. To use a different checkout in one repo, put a link named `pipeline-spec` under that repo's `.agents/skills/` and exclude that specific link via `.git/info/exclude`. If Codex shows both entries, select the repo-scoped skill for that repo. Keep the Codex checkout on the same pipeline revision as the installed Claude plugin when comparing runs.
 
+If the Codex sandbox blocks a Git operation during `spec`, such as fetching into the design submodule, approve that operation when Codex asks or start the Codex CLI with `--approve-for-me` to use automatic approval review.
+
 For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
 
 ### Enable Codex hooks in a code repo

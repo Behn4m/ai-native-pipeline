@@ -1,7 +1,10 @@
 ---
 description: Step 14 of the pipeline. Open the code PR linked to its work items in the task manager, after the conformance check passed and the human said go. Run in a code repo.
 disable-model-invocation: true
+allowed-tools: Bash(git -C design show *) Bash(git -C design rev-parse *)
 ---
+
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**.
 

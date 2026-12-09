@@ -1,7 +1,10 @@
 ---
 description: Step 17 of the pipeline, in each code repo after the design PR is merged (step 16): point the design submodule at design main, squash-merge the code PR and close the project's findings. Run in a code repo.
 disable-model-invocation: true
+allowed-tools: Bash(git -C design show *) Bash(git -C design rev-parse *)
 ---
+
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**, only after the design PR was approved (step 15: an approving review by the role holder who did not open it, or one person's explicit confirmation if they hold both roles) and merged (step 16).
 

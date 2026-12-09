@@ -5,6 +5,8 @@ disable-model-invocation: true
 allowed-tools: Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(gh issue *) Bash(gh api *)
 ---
 
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
+
 Run in a **code repo**. You never edit the design repo's files and never decide anything. Only design-branch commits and issue closures by the System designer or product management decide; comments decide nothing.
 
 Scope: $ARGUMENTS (empty or `all` = every finding of this project; `F-xxx` = that finding only).

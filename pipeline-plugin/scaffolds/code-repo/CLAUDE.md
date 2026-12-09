@@ -8,7 +8,7 @@
 
 ## Rules
 
-- `design/` is the read-only system design submodule. When a task needs design context, read `design/CLAUDE.md` from the design commit used by that task. If the task selects a new design commit, wait until it is pinned. Reuse design instructions already read at that commit in this session.
+- `design/` is the read-only system design submodule. At the start of every code-repo pipeline step, read the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Before the first spec, use the current checked-out commit of the design submodule. Reuse rules already read at that SHA in this session. The `spec` step checks approval and pins the selected design before reading its rules.
 - Never define or change an interface. Interfaces live in `design/dataflow.md`. If one is missing or wrong, run the `finding` step.
 - Never code around a gap, contradiction or wrong assumption. Run the `finding` step and pause the affected task.
 - Work only on `work/<project>`. Skills commit and push there; never push to main. Main changes only at step 17 (the `merge` step, squash).

@@ -1,7 +1,10 @@
 ---
 description: Step 9 of the pipeline. Guide the human through the acceptance criteria on the real product environment and write the test report. Run in a code repo.
 disable-model-invocation: true
+allowed-tools: Bash(git -C design show *) Bash(git -C design rev-parse *)
 ---
+
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**. The human runs the hardware or real environment; you prepare, record and classify.
 

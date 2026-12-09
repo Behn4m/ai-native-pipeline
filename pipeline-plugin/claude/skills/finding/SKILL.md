@@ -3,6 +3,8 @@ description: Record a finding (gap, contradiction or wrong assumption in the sys
 allowed-tools: Bash(git worktree *) Bash(git fetch *) Bash(git -C .pipeline/findings *) Bash(git -C design *) Bash(git check-ignore *) Bash(gh issue *) Bash(gh api *)
 ---
 
+Start by selecting the design SHA from `docs/spec.md`. If there is no spec yet, use the current commit of the initialized design submodule (`git -C design rev-parse HEAD`). Read the rules with `git -C design show <design_sha>:CLAUDE.md`. Reuse the rules if already read at that SHA in this session.
+
 Never work around a design problem. Record it and pause.
 
 ## 1. Make sure the archive is attached
@@ -17,7 +19,7 @@ Confirm `git check-ignore .pipeline/findings` succeeds. If not, stop and tell th
 ## 2. Write the finding
 
 1. `git -C .pipeline/findings pull --rebase`.
-2. Project = `design_branch` in `docs/spec.md` without the `design/` prefix.
+2. Use `design_branch` from `docs/spec.md`. Before the first spec, use the current design branch from `git -C design branch --show-current`. The project is the branch name without the `design/` prefix. If there is no spec and the submodule is detached or on a branch outside `design/`, ask which project the finding belongs to.
 3. Pick the next free ID in `.pipeline/findings/<project>/` (F-001, F-002, ...).
 4. Fill `.pipeline/findings/<project>/F-xxx.md` from `${CLAUDE_PLUGIN_ROOT}/templates/finding.md` with `status: open`: IDs involved, evidence, impact, options, one recommendation. Leave Decision empty.
 5. Set `scope`:
@@ -31,7 +33,7 @@ Confirm `git check-ignore .pipeline/findings` succeeds. If not, stop and tell th
 
 For a `design` finding only:
 
-1. Design repo = `git -C design remote get-url origin`. System designer = the `@login` on the "System designer" line in `design/CLAUDE.md`. If it is missing, stop and tell the human.
+1. Design repo = `git -C design remote get-url origin`. System designer = the `@login` on the "System designer" line in the pinned design rules. If it is missing, stop and tell the human.
 2. Open one issue for this finding, even if a similar one exists; the System designer closes duplicates. If you see a related open issue, link it in the body.
    - Title: `[<repo>#F-xxx] <title>`
    - Body: the problem, evidence, impact, options, recommendation and the Suggestion (file, section, new text). Add "Needs product management: changes prd.md" if it does. End with `@<system designer> design finding for <project>`.

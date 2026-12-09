@@ -2,7 +2,10 @@
 description: Step 4 of the pipeline. Write docs/subsystem-design.md and docs/plan.md from the subsystem spec. No code. Run in a code repo.
 argument-hint: [work item links]
 disable-model-invocation: true
+allowed-tools: Bash(git -C design show *) Bash(git -C design rev-parse *)
 ---
+
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**. No code in this step.
 

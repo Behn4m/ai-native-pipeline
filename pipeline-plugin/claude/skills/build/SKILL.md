@@ -1,7 +1,10 @@
 ---
 description: Step 7 of the pipeline. Implement the approved plan and decided findings on `work/<project>`, building and testing after every change. Run in a code repo.
 disable-model-invocation: true
+allowed-tools: Bash(git -C design show *) Bash(git -C design rev-parse *)
 ---
+
+Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**.
 
