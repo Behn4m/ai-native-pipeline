@@ -11,18 +11,18 @@ Only these two have write access. People are named by their git name and email, 
 
 ### Developers
 
-Developers can't change this repo. To be listed, a developer sends their name, email, login and subsystem to the System designer or product management, who add the row with a commit. `/pipeline:init-code` prints the line to send.
+Developers can't change this repo. To be listed, a developer sends their name, email, login and subsystem to the System designer or product management, who add the row with a commit. The `init-code` step prints the line to send.
 
 | Name | Email | Login | Subsystem |
 |---|---|---|---|
 
 ## If you are in a code repo
 
-Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run `/pipeline:finding`: it opens an issue in this repo for the System designer, and the affected task waits.
+Everything under `design/` is read-only. Cite IDs from these docs; do not restate or redefine them. If the system design is missing something, is contradictory, or rests on a wrong assumption, run the `finding` step to open an issue in this repo for the System designer and pause the affected task.
 
 ## If you are the design session
 
-You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), decide design finding issues, and close each decided one after their system-level check (`/pipeline:verify-system`), recorded in `verification/<project>.md`. Commit only changes they approved, and reference the issue in the commit message (`(#12)`). In `prd.md` you may commit only the Subsystems column, as the System designer (your git identity is theirs under People); product management commits every other `prd.md` change.
+You are the only agent that edits this repo. The **System designer** (human) owns it: they approve the design before code repos start by marking the draft design PR ready for review (a draft is not approved), decide design finding issues, and close each decided one after their system-level check (the `verify-system` step), recorded in `verification/<project>.md`. Commit only changes they approved, and reference the issue in the commit message (`(#12)`). In `prd.md` you may commit only the Subsystems column, as the System designer (your git identity is theirs under People); product management commits every other `prd.md` change.
 
 - No code in any file. Describe behaviour and contracts in prose and tables.
 - No history. Docs describe the current system only. Decisions and their rationale live in the design PR description. The one exception is `verification/<project>.md`, the System designer's record of their system-level checks.

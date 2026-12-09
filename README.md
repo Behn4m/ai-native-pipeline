@@ -160,28 +160,32 @@ Launch Codex in the code repo. The skill follows the symlink to locate the pipel
 
 To enable the same session-start and edit checks in Codex, keep the repo-local skill link above and install the [Codex hook config](pipeline-plugin/codex/hooks/hooks.json) as `.codex/hooks.json` in the code repo. If the repo already has one, merge the two hook definitions into it. Trust the project and review and enable the hooks with `/hooks`. The hook commands follow the skill link to the same Bash scripts that Claude Code calls.
 
-Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
+Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. The edit guard requires `jq` and `realpath`. It blocks the edit and names the missing dependency if either is unavailable. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
 
 Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths. The Codex entry point in this pilot covers `spec`.
 
 ## Commands
 
-| Command | Run in | Step |
-|---|---|---|
-| `/pipeline:init-design` | anywhere | setup |
-| `/pipeline:prd` | design repo | setup |
-| `/pipeline:design <project>` | design repo | 2 |
-| `/pipeline:init-code` | anywhere | after 2 |
-| `/pipeline:spec <subsystem> design/<project>` | code repo | 3, 12 |
-| `/pipeline:plan [work items]` | code repo | 4 |
-| `/pipeline:verify-plan` | code repo | 5 |
-| `/pipeline:build` | code repo | 7 |
-| `/pipeline:verify-sim`, `/pipeline:verify-real` | code repo | 8, 9 |
-| `/pipeline:finding` | code repo | any |
-| `/pipeline:findings-sync` | code repo | any, 11 |
-| `/pipeline:verify-design` | code repo | 13 |
-| `/pipeline:pr` | code repo | 14 |
-| `/pipeline:merge` | code repo | 17 |
+| Skill | Claude Code | Codex | Run in | Step |
+|---|---|---|---|---|
+| `init-design` | `/pipeline:init-design` | — | anywhere | setup |
+| `prd` | `/pipeline:prd` | — | design repo | setup |
+| `design` | `/pipeline:design <project>` | — | design repo | 2 |
+| `init-code` | `/pipeline:init-code` | — | anywhere | after 2 |
+| `spec` | `/pipeline:spec <subsystem> design/<project>` | `$pipeline-spec <subsystem> design/<project>` | code repo | 3, 12 |
+| `plan` | `/pipeline:plan [work items]` | — | code repo | 4 |
+| `verify-plan` | `/pipeline:verify-plan` | — | code repo | 5 |
+| `build` | `/pipeline:build` | — | code repo | 7 |
+| `verify-sim` | `/pipeline:verify-sim` | — | code repo | 8 |
+| `verify-real` | `/pipeline:verify-real` | — | code repo | 9 |
+| `finding` | `/pipeline:finding` | — | code repo | any |
+| `verify-system` | `/pipeline:verify-system <project>` | — | design repo | 11 |
+| `findings-sync` | `/pipeline:findings-sync` | — | code repo | any, 11 |
+| `verify-design` | `/pipeline:verify-design` | — | code repo | 13 |
+| `pr` | `/pipeline:pr` | — | code repo | 14 |
+| `merge` | `/pipeline:merge` | — | code repo | 17 |
+
+A dash marks a skill without a native Codex entry point.
 
 Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are human and have no command.
 

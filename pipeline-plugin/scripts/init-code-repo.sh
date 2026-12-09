@@ -162,7 +162,7 @@ if [ "$mode" = apply ]; then
     *) echo "FAIL: could not check the findings archive" ;;
   esac
   [ "$(git -C "$dir" config -f .gitmodules submodule.design.url)" = "$DURL" ] && echo "PASS: design/ points at $design" || echo "FAIL: design/ submodule"
-  grep -q '<command' "$dir/CLAUDE.md" && echo "WARN: some build or test commands in CLAUDE.md are still <placeholders>; fill them before /pipeline:build."
+  grep -q '<command' "$dir/CLAUDE.md" && echo "WARN: some build or test commands in CLAUDE.md are still <placeholders>; fill them before running the build step."
   access_plan
   ident=$(git -C "$dir" var GIT_AUTHOR_IDENT 2>/dev/null); name=${ident%% <*}; email=${ident#*<}; email=${email%%>*}
   echo "SEND to the System designer or product management, to add you to the Developers table in the design repo's CLAUDE.md:"

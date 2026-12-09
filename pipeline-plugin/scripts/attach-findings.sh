@@ -34,7 +34,7 @@ fi
 git ls-remote --exit-code origin refs/heads/pipeline/findings >/dev/null 2>&1
 case $? in
   0) ;;
-  2) echo "Findings: none. No archive exists yet; /pipeline:finding creates it."; exit 0 ;;
+  2) echo "Findings: none. No archive exists yet. The finding step creates it."; exit 0 ;;
   *) echo "Findings: unreachable. Could not reach origin to check for pipeline/findings."; exit 1 ;;
 esac
 

@@ -16,10 +16,10 @@ Inputs: `subsystem`, `branch` (the design branch), and the absolute pipeline roo
 5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run the finding step for each problem you find, then stop.
 6. Run `scripts/attach-findings.sh` from the pipeline root, with the code repository as the working directory. If it reports `unreachable`, say in the report that findings could not be checked. If an archive exists, then for every `decided` design finding of this project whose decision commit is in the design commit above (`git -C design merge-base --is-ancestor <decision sha> <design_sha>`):
    - Set `status: applied`.
-   - Never close its issue: the System designer closes it after their system-level check (`/pipeline:verify-system`, step 11).
+   - Never close its issue: the System designer closes it after their system-level check (the `verify-system` step, step 11).
    - A duplicate finding is applied when its original's decision commit is in this design version; its issue is already closed.
    - If an issue you marked applied has been reopened, set the finding back to `open` and tell the human.
    Commit and push the archive.
 7. Commit `docs/spec.md` and the `design` submodule pointer on `work/<project>` (`spec: <project> @ <design_sha short>`) and push, with `-u` the first time.
-8. If `docs/plan.md` exists (a design update during the project, step 12): update its `design_sha` and replace any finding text it relies on with the design IDs that now carry it. If the update changes something the plan maps, set the plan's `status: draft` and tell the human to rerun `/pipeline:verify-plan` and give green light again for the affected tasks. Commit and push.
+8. If `docs/plan.md` exists (a design update during the project, step 12): update its `design_sha` and replace any finding text it relies on with the design IDs that now carry it. If the update changes something the plan maps, set the plan's `status: draft` and tell the human to rerun the `verify-plan` step and give green light again for the affected tasks. Commit and push.
 9. Report the spec summary, findings now applied, plan changes, and any open points. Use the repo artifacts above for the handoff. Leave verification reports to their own steps. Do not start the plan.
