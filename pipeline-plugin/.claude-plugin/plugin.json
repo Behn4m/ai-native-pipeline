@@ -1,5 +1,7 @@
 {
   "name": "pipeline",
   "version": "0.6.0",
-  "description": "AI-native development pipeline: one skill per step, artifact templates, design/ write guard."
+  "description": "AI-native development pipeline: one skill per step, artifact templates, design/ write guard.",
+  "skills": "./claude/skills/",
+  "hooks": "./claude/hooks/hooks.json"
 }

@@ -144,10 +144,10 @@ Each later project is a new update to `prd.md`, handed to the development teams.
 
 Run both invocations from the subsystem code repo. They use the same [spec procedure](pipeline-plugin/procedures/spec.md) and output `docs/spec.md`.
 
-| Agent | Invocation |
-|---|---|
-| Claude Code | `/pipeline:spec frontend design/checkout` |
-| Codex | `$pipeline-spec frontend design/checkout` |
+| Agent | Invocation | Entry point |
+|---|---|---|
+| Claude Code | `/pipeline:spec frontend design/checkout` | [Claude skill](pipeline-plugin/claude/skills/spec/SKILL.md) |
+| Codex | `$pipeline-spec frontend design/checkout` | [Codex skill](pipeline-plugin/codex/skills/spec/SKILL.md) |
 
 For Codex, link the entry point into the code repo from an accessible local pipeline checkout:
 
@@ -190,5 +190,5 @@ Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are hum
 | `CHANGELOG.md` | Release history of the pipeline and plugin |
 | `diagrams/` | Pipeline diagram |
 | `simulations/` | Teaching runs of the pipeline: report and gaps per run |
-| `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks, setup scripts, and the starter files for new design and code repos (`scaffolds/`) |
+| `pipeline-plugin/` | Agent entry points in `claude/` and `codex/`, with shared procedures, scripts, templates, and repo scaffolds. Claude hooks are in `claude/hooks/hooks.json` |
 | `task-manager/` | Project and work item templates for any task manager (Linear, Jira, ...) |

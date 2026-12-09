@@ -7,7 +7,7 @@ fail() { printf 'FAIL: %s\n' "$*" >&2; exit 1; }
 for procedure in "$root"/procedures/*.md; do
   [ -f "$procedure" ] || fail "no shared procedures found"
   step=$(basename "$procedure" .md)
-  claude="$root/skills/$step/SKILL.md"
+  claude="$root/claude/skills/$step/SKILL.md"
   codex="$root/codex/skills/$step/SKILL.md"
   [ -f "$claude" ] || fail "$step has no Claude entry point"
   [ -f "$codex" ] || fail "$step has no Codex entry point"
