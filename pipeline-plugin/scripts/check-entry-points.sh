@@ -15,8 +15,14 @@ for procedure in "$root"/procedures/*.md; do
     grep -Fq "procedures/$step.md" "$entry" || fail "$entry must reference procedures/$step.md"
   done
   claude_inputs=$(sed -n 's/^arguments: \[\([^]]*\)\]$/\1/p' "$claude")
-  codex_inputs=$(sed -n 's/^Inputs: \(.*\) (.*$/\1/p' "$codex" | tr -d '`')
-  [ -n "$claude_inputs" ] && [ "$claude_inputs" = "$codex_inputs" ] \
+  codex_inputs=$(sed -n 's/^<!-- inputs: \(.*\) -->$/\1/p' "$codex")
+  case "$claude_inputs" in
+    ''|*$'\n'*) fail "$step must have exactly one Claude arguments declaration" ;;
+  esac
+  case "$codex_inputs" in
+    ''|*$'\n'*) fail "$step must have exactly one Codex inputs declaration" ;;
+  esac
+  [ "$claude_inputs" = "$codex_inputs" ] \
     || fail "$step input names differ (Claude: $claude_inputs; Codex: $codex_inputs)"
   printf 'PASS: %s (%s)\n' "$step" "$claude_inputs"
 done
