@@ -5,7 +5,7 @@
     {
       "name": "pipeline",
       "source": "./pipeline-plugin",
-      "description": "AI-native development pipeline: one skill per step, artifact templates, design/ write guard."
+      "description": "AI-native development pipeline with step skills, shared templates, and a design edit guard. Codex requires project hook setup to enable the guard."
     }
   ]
 }
