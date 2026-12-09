@@ -149,16 +149,24 @@ Run both invocations from the subsystem code repo. They use the same [spec proce
 | Claude Code | `/pipeline:spec frontend design/checkout` | [Claude skill](pipeline-plugin/claude/skills/spec/SKILL.md) |
 | Codex | `$pipeline-spec frontend design/checkout` | [Codex skill](pipeline-plugin/codex/skills/spec/SKILL.md) |
 
-For Codex, link the entry point into the code repo from an accessible local pipeline checkout:
+### Install the Codex skill once per machine
+
+From an accessible local pipeline checkout, link the skill into your user skills directory:
 
 ```sh
-mkdir -p .agents/skills
-ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec .agents/skills/pipeline-spec
+mkdir -p ~/.agents/skills
+ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec ~/.agents/skills/pipeline-spec
 ```
 
-Launch Codex in the code repo. The skill follows the symlink to locate the pipeline root. Keep the local symlink out of commits. The skill's `agents/openai.yaml` has `allow_implicit_invocation: false`, so invoke it by name. For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
+Launch Codex in a subsystem code repo and invoke `$pipeline-spec` by name. The skill resolves the symlink to find the shared pipeline files. To use a different checkout in one repo, put a link named `pipeline-spec` under that repo's `.agents/skills/` and exclude that specific link via `.git/info/exclude`. If Codex shows both entries, select the repo-scoped skill for that repo. Keep the Codex checkout on the same pipeline revision as the installed Claude plugin when comparing runs.
 
-To enable the same session-start and edit checks in Codex, keep the repo-local skill link above and install the [Codex hook config](pipeline-plugin/codex/hooks/hooks.json) as `.codex/hooks.json` in the code repo. If the repo already has one, merge the two hook definitions into it. Trust the project and review and enable the hooks with `/hooks`. The hook commands follow the skill link to the same Bash scripts that Claude Code calls.
+For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
+
+### Enable Codex hooks in a code repo
+
+Install the [Codex hook config](pipeline-plugin/codex/hooks/hooks.json) as `.codex/hooks.json` in each repo where you want the hooks. If the repo already has a hook config, merge the two hook definitions into it. Replace older copies of the pipeline hook definitions to pick up the new lookup. Trust the project and review and enable the hooks with `/hooks`.
+
+The hook commands use the repo-local skill link if it exists and otherwise use the machine-wide link. Both links point to a checkout containing the same shared Bash scripts that Claude Code calls.
 
 Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. The edit guard requires `jq` and `realpath`. It blocks the edit and names the missing dependency if either is unavailable. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
 

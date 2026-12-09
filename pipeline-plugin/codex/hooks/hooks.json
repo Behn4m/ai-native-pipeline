@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "skill_dir=$(cd -P \"$(git rev-parse --show-toplevel)/.agents/skills/pipeline-spec\" && pwd) && exec \"$skill_dir/../../../scripts/check-design.sh\""
+            "command": "repo_root=$(git rev-parse --show-toplevel) || exit 2; skill_link=\"$repo_root/.agents/skills/pipeline-spec\"; if [ ! -e \"$skill_link\" ] && [ ! -L \"$skill_link\" ]; then skill_link=\"$HOME/.agents/skills/pipeline-spec\"; fi; skill_dir=$(cd -P \"$skill_link\" && pwd -P) || { printf \"Cannot resolve the pipeline-spec skill link at %s. See the pipeline README.\\n\" \"$skill_link\" >&2; exit 2; }; script=\"$skill_dir/../../../scripts/check-design.sh\"; [ -x \"$script\" ] || { printf \"Cannot run the pipeline hook at %s. Check the pipeline-spec skill link.\\n\" \"$script\" >&2; exit 2; }; exec \"$script\""
           }
         ]
       }
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "skill_dir=$(cd -P \"$(git rev-parse --show-toplevel)/.agents/skills/pipeline-spec\" && pwd) && exec \"$skill_dir/../../../scripts/guard-design.sh\""
+            "command": "repo_root=$(git rev-parse --show-toplevel) || exit 2; skill_link=\"$repo_root/.agents/skills/pipeline-spec\"; if [ ! -e \"$skill_link\" ] && [ ! -L \"$skill_link\" ]; then skill_link=\"$HOME/.agents/skills/pipeline-spec\"; fi; skill_dir=$(cd -P \"$skill_link\" && pwd -P) || { printf \"Cannot resolve the pipeline-spec skill link at %s. See the pipeline README.\\n\" \"$skill_link\" >&2; exit 2; }; script=\"$skill_dir/../../../scripts/guard-design.sh\"; [ -x \"$script\" ] || { printf \"Cannot run the pipeline hook at %s. Check the pipeline-spec skill link.\\n\" \"$script\" >&2; exit 2; }; exec \"$script\""
           }
         ]
       }
