@@ -2,6 +2,11 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
+## 0.6.0 — 2026-12-09
+
+- Pilot the shared subsystem spec procedure in Claude Code and Codex. Check design PR approval before updating the submodule, and stop on a dirty checkout or a failed fast-forward.
+- New design and code repositories include `AGENTS.md`. Setup verification checks for it on `main`.
+
 ## 0.5.0 — 2026-12-06
 
 Setup is semi-automatic and works on any git host: the human creates repos and sets access, the agent checks it. Fixes N1 from the second HomeHub simulation, where `init-design` lowered the person running it from admin to write and then couldn't finish.

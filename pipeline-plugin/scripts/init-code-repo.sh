@@ -179,6 +179,11 @@ v() { case "$3" in "?") row ASK "$1" "$2" "confirm by hand" ;; "$2") row PASS "$
 onoff() { case "$1" in 1) echo on ;; 0) echo off ;; *) echo "$1" ;; esac; }
 echo "ACCESS CHECK for $REPO_PATH on $(host_label)"
 row RESULT "ITEM" "SHOULD BE" "IS"
+if host_read_file main AGENTS.md >/dev/null; then
+  row PASS "AGENTS.md on main" present present
+else
+  row FAIL "AGENTS.md on main" present "missing or unreadable"
+fi
 if [ -n "$team" ]; then
   t=$(host_team_role "$team"); case "$t" in maintain) t=write ;; esac
   v "developers ($team)" write "$t"

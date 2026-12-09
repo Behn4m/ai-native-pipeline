@@ -140,6 +140,24 @@ Run it again when a later project adds a subsystem. Fill any `<command>` left in
 
 Each later project is a new update to `prd.md`, handed to the development teams. Product management changes `prd.md` on branch `design/<project>`, and the project runs through every step of the [COOKBOOK](COOKBOOK.md#run-a-project-through-the-pipeline). There is no guided command for this change yet; `/pipeline:prd` covers the first PRD only.
 
+## Run the spec pilot in Claude Code or Codex
+
+Run both invocations from the subsystem code repo. They use the same [spec procedure](pipeline-plugin/procedures/spec.md) and output `docs/spec.md`.
+
+| Agent | Invocation |
+|---|---|
+| Claude Code | `/pipeline:spec frontend design/checkout` |
+| Codex | `$pipeline-spec frontend design/checkout` |
+
+For Codex, link the entry point into the code repo from an accessible local pipeline checkout:
+
+```sh
+mkdir -p .agents/skills
+ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec .agents/skills/pipeline-spec
+```
+
+Launch Codex in the code repo. The skill follows the symlink to locate the pipeline root. Keep the local symlink out of commits. The skill's `agents/openai.yaml` has `allow_implicit_invocation: false`, so invoke it by name. For an existing repo without `AGENTS.md`, tell Codex to read `CLAUDE.md` and `design/CLAUDE.md` before running the pilot.
+
 ## Commands
 
 | Command | Run in | Step |
