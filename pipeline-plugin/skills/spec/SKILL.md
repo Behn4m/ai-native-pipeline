@@ -1,5 +1,5 @@
 ---
-description: Step 3 of the pipeline, and step 12 whenever this repo takes a design update. Derive this code repo's subsystem spec (docs/spec.md) from a system design branch. Run in a code repo.
+description: Derive or update a subsystem spec from an approved design branch. Run in a code repo.
 argument-hint: <subsystem> <design-branch>
 arguments: [subsystem, branch]
 disable-model-invocation: true

@@ -7,7 +7,7 @@ This repo is the system design for <product>.
 - **System designer:** <name>, <email>, @<login>. Owns this repo; decides design findings.
 - **Product management:** <name>, <email>, @<login>. Owns `prd.md`.
 
-Only these two have write access. People are named by their git name and email, and by their login on the git host where it has accounts. This repo is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and imports this file.
+Only these two have write access. People are named by their git name and email, and by their login on the git host where it has accounts. This repo is the source of truth for every code repo, which includes it as a read-only submodule at `design/` and reads this file from the design commit used by the task.
 
 ### Developers
 

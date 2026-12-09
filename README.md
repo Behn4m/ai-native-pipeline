@@ -7,7 +7,7 @@ A pipeline for building products with AI coding agents. A system design repo is 
 Agents write code fast, but on their own they drift. They make up interfaces, work around gaps without telling anyone, and grade their own work. This pipeline prevents that by giving every agent the same context and limits:
 
 - **One source of truth.** A system design repo (`prd.md`, `components.md`, `dataflow.md`, `userflow.md`, `constraints.md`) describes the whole product. Only the System designer, product management and the design session they run can change it.
-- **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule and imports its `CLAUDE.md`, so all agents share the same system model.
+- **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule. Agents read the design from the commit used by the task.
 - **Spec before code.** Each agent turns the system design into a subsystem spec and a plan before it writes any code. An independent reviewer checks the plan against the system design.
 - **Findings, not workarounds.** When an agent finds a gap or contradiction, it records it in a findings archive and pauses the affected task. A gap in the system design becomes an issue in the design repo with a suggested fix; the System designer decides by committing a design change or closing the issue as a duplicate or not planned, and each code repo takes the design update when its progress allows. Local gaps are decided in the repo. A reviewer checks the code matches the design before it merges.
 - **Humans at the gates.** Product management sets the scope, owns `prd.md`, decides local findings, gives green light and approves the design PR for merge. The System designer approves the system design and decides design findings. Developers choose the code repos and run the sessions in them. GitHub access decides who holds which role. Agents do everything in between.
@@ -156,7 +156,9 @@ mkdir -p .agents/skills
 ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec .agents/skills/pipeline-spec
 ```
 
-Launch Codex in the code repo. The skill follows the symlink to locate the pipeline root. Keep the local symlink out of commits. The skill's `agents/openai.yaml` has `allow_implicit_invocation: false`, so invoke it by name. For an existing repo without `AGENTS.md`, tell Codex to read `CLAUDE.md` and `design/CLAUDE.md` before running the pilot.
+Launch Codex in the code repo. The skill follows the symlink to locate the pipeline root. Keep the local symlink out of commits. The skill's `agents/openai.yaml` has `allow_implicit_invocation: false`, so invoke it by name. For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
+
+Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths. The Codex entry point in this pilot covers `spec`.
 
 ## Commands
 

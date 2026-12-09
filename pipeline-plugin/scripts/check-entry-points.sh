@@ -11,6 +11,9 @@ for procedure in "$root"/procedures/*.md; do
   codex="$root/codex/skills/$step/SKILL.md"
   [ -f "$claude" ] || fail "$step has no Claude entry point"
   [ -f "$codex" ] || fail "$step has no Codex entry point"
+  for entry in "$claude" "$codex"; do
+    grep -Fq "procedures/$step.md" "$entry" || fail "$entry must reference procedures/$step.md"
+  done
   claude_inputs=$(sed -n 's/^arguments: \[\([^]]*\)\]$/\1/p' "$claude")
   codex_inputs=$(sed -n 's/^Inputs: \(.*\) (.*$/\1/p' "$codex" | tr -d '`')
   [ -n "$claude_inputs" ] && [ "$claude_inputs" = "$codex_inputs" ] \
