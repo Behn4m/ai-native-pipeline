@@ -14,7 +14,7 @@ Inputs: `subsystem`, `branch` (the design branch), and the absolute pipeline roo
    - Constraints: only the CON IDs that apply to this subsystem.
    - Acceptance criteria: of the non-retired AC IDs that name this subsystem, those added or changed in the diff above are **project ACs**; the rest are **regression ACs**. A regression AC with no automated test is an open point for the plan.
    - Design diff impact: what the changes above mean for this subsystem. "None" if nothing.
-5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run the finding step for each problem you find, then stop.
+5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run the finding step for each problem you find, then stop. If the `finding` step is unavailable in this agent, report the design branch, affected IDs, and evidence so the human can run the step in an agent that provides it. State that the findings have yet to be recorded. Stop before publishing.
 6. Run `scripts/attach-findings.sh` from the pipeline root, with the code repository as the working directory. If it reports `unreachable`, say in the report that findings could not be checked. If an archive exists, then for every `decided` design finding of this project whose decision commit is in the design commit above (`git -C design merge-base --is-ancestor <decision sha> <design_sha>`):
    - Set `status: applied`.
    - Never close its issue: the System designer closes it after their system-level check (the `verify-system` step, step 11).
