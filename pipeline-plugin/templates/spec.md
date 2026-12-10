@@ -2,7 +2,7 @@
 subsystem: <subsystem>
 design_branch: <design/project>
 design_sha: <design submodule commit>
-linear_project: <link>
+task_project: <link in the task manager>
 ---
 
 # Subsystem spec: <subsystem>

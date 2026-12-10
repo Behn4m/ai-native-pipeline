@@ -1,10 +1,13 @@
 ---
 status: draft
-linear_issue: <link>
+project: <project>
+work_items: <links, one per milestone>
 design_sha: <design submodule commit>
 ---
 
-# Implementation plan: <work item>
+# Implementation plan: <repo>, project <project>
+
+One plan per code repo per project. Each task names its milestone and work item.
 
 `status` moves draft → verified (step 5) → approved (step 6, human only). Build starts only at approved.
 
@@ -48,4 +51,6 @@ Places this plan narrows the spec without changing the system design. Each one n
 
 ## Tasks
 
-1. T1: <small step that builds and tests on its own>
+| Task | What | Milestone | Work item |
+|---|---|---|---|
+| T1 | <small step that builds and tests on its own> | M1 | <link> |

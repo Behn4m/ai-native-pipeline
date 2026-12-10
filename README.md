@@ -7,10 +7,10 @@ A pipeline for building products with AI coding agents. A system design repo is 
 Agents write code fast, but on their own they drift. They make up interfaces, work around gaps without telling anyone, and grade their own work. This pipeline prevents that by giving every agent the same context and limits:
 
 - **One source of truth.** A system design repo (`prd.md`, `components.md`, `dataflow.md`, `userflow.md`, `constraints.md`) describes the whole product. Only the System designer, product management and the design session they run can change it.
-- **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule and imports its `CLAUDE.md`, so all agents share the same system model.
+- **One agent per subsystem.** Each code repo (frontend, backend, app, HW…) has its own session, and sessions run in parallel. Every code repo includes the design repo as a read-only submodule. Agents read the design from the commit used by the task.
 - **Spec before code.** Each agent turns the system design into a subsystem spec and a plan before it writes any code. An independent reviewer checks the plan against the system design.
 - **Findings, not workarounds.** When an agent finds a gap or contradiction, it records it in a findings archive and pauses the affected task. A gap in the system design becomes an issue in the design repo with a suggested fix; the System designer decides by committing a design change or closing the issue as a duplicate or not planned, and each code repo takes the design update when its progress allows. Local gaps are decided in the repo. A reviewer checks the code matches the design before it merges.
-- **Humans at the gates.** Product management sets the scope, owns `prd.md`, decides local findings, gives green light and confirms merges. The System designer approves the system design and decides design findings. Developers choose the code repos and run the sessions in them. GitHub access decides who holds which role. Agents do everything in between.
+- **Humans at the gates.** Product management sets the scope, owns `prd.md`, decides local findings, gives green light and approves the design PR for merge. The System designer approves the system design and decides design findings. Developers choose the code repos and run the sessions in them. GitHub access decides who holds which role. Agents do everything in between.
 - **Same method everywhere.** The pipeline ships as a Claude Code plugin:
   - Skills fix the procedure for each step.
   - Templates fix the output format.
@@ -43,15 +43,15 @@ The full flow is in [diagrams/ai-native-development-pipeline.drawio](diagrams/ai
 
 ## Start a product
 
-Follow these in order. A command shows its plan and changes GitHub only after you confirm.
+Follow these in order. You create each repo on GitHub and set its access yourself; the command pushes the starting files, tells you exactly which access to set, reads it back and asks you to confirm it. It never creates a repo or changes access.
 
 | # | Who | Command | Result |
 |---|---|---|---|
 | 1 | Everyone | install the plugin | `/pipeline:` commands available |
-| 2 | Product management or System designer | `/pipeline:init-design` | Design repo with access and protection |
+| 2 | Product management or System designer | create the repo, then `/pipeline:init-design` | Design repo with access and protection, confirmed |
 | 3 | Product management | fill in `prd.md`, then `/pipeline:prd` | First PRD reviewed, approved and merged |
 | 4 | System designer | `/pipeline:design <project>` | First system design, approved |
-| 5 | Developers | `/pipeline:init-code` | One code repo per run |
+| 5 | Developers | create the repo, then `/pipeline:init-code` | One code repo per run |
 | 6 | Developers | `/pipeline:spec` and on | The first project, built |
 
 ### 1. Install the plugin
@@ -63,31 +63,46 @@ Once per machine, in Claude Code:
 /plugin install pipeline@done-ai-native
 ```
 
-Type `/pipeline:` to check that the commands are listed. You also need `git` and the [GitHub CLI](https://cli.github.com/), signed in with `gh auth login`.
+Type `/pipeline:` to check that the commands are listed. You also need `git`, and the CLI of your git host: the [GitHub CLI](https://cli.github.com/) signed in with `gh auth login`, or the [GitLab CLI](https://gitlab.com/gitlab-org/cli) signed in with `glab auth login` (and `jq`).
 
-**Recommended:** a GitHub organization with a developers' team, whose base permission is read or none, on a plan that can protect a private repo's branches. The two `init` commands check your account, apply what it supports, and warn and continue for the rest:
+**Git host.** The two `init` commands work on GitHub, GitLab or any other git host:
+
+| Host | The `init` commands |
+|---|---|
+| GitHub | read access back and compare it with what it should be |
+| GitLab | read access back; required approvals need GitLab Premium, otherwise they show as a warning |
+| Any other git host | push with plain git; you confirm each access item yourself, because the host can't be read |
+
+The steps after setup (design PR, finding issues, merges) still need GitHub.
+
+**Recommended:** a GitHub organization with a developers' team, whose base permission is read or none, on a plan that can protect a private repo's branches. The two `init` commands check your account, list only the access it supports, and warn and continue for the rest:
 
 | Account | What is missing |
 |---|---|
-| Free plan, private repo | Branches can't be protected: nothing stops a direct push to `main`, an unapproved merge, or deleting the findings archive. After upgrading, rerun the command to protect them. |
+| Free plan, private repo | Branches can't be protected: nothing stops a direct push to `main`, an unapproved merge, or deleting the findings archive. After upgrading, protect them and rerun the command with its check. |
 | Personal account | No teams and no read-only role, so developers are not added. Anyone you add to the design repo can write, and the pipeline would accept their commits as design decisions. |
 
 ### 2. Create the design repo
 
-Once per product. Run `/pipeline:init-design`. It asks for the product name, GitHub owner, private or public, the System designer, product management and the developers' team. Then it:
+Once per product.
 
-- creates `<product>-design` from the scaffold, with the product name and both GitHub handles filled in;
-- sets access (organizations):
+1. Create an empty repo on GitHub (no README, licence or .gitignore), for example `<product>-design`. You become its admin.
+2. Run `/pipeline:init-design`. It asks for the repo's link, the product name, the System designer and product management (each as `Name <email> @login`; the login is optional on a host without accounts) and the developers' team. Then it pushes the scaffold, with the product name and both people filled in, and the `finding` label.
+3. It lists the access to set, with a link to each settings page on GitHub and GitLab, in a safe order: protect `main`, add the team, add the people. Set it, and say when it is done (GitHub's roles; on GitLab, Developer and Reporter):
 
-  | Who | Access | Can |
-  |---|---|---|
-  | System designer, product management | write | change `prd.md` and the design, approve the design, decide findings |
-  | Developers' team | triage | read, open issues, label and assign them; not push or approve a design |
+   | Who | Access | Can |
+   |---|---|---|
+   | System designer, product management | write | change `prd.md` and the design, approve the design, decide findings |
+   | Developers' team | triage | read, open issues, label and assign them; not push or approve a design |
 
-- protects `main`: pull requests only, with one approval when the two roles are held by two people;
-- reads the settings back and reports what passed, failed or is pending. It is safe to rerun.
+   `main` is protected: pull requests only, with one approval when the two roles are held by two people, stale approvals dismissed, no force-push, no deletion.
+4. It reads everything back and shows a table of what each item should be and what it is. Fix any `FAIL` row and it checks again. When all match, it asks you to confirm that this is the access you intend; a warning, such as you staying admin, needs its own yes. On a host it can't read, each item is an `ASK` row you confirm. It is safe to rerun.
+
+The command needs only write access, so it can't lock you out. Keep your own role until the end; lowering yourself from admin to write is optional and last.
 
 Write access is how the pipeline knows who holds the two roles. Organization owners and repo admins always have it too; the command names them. Invited people must accept before they have access.
+
+Developers are listed in the design repo's `CLAUDE.md` by name, email and login, but they can't change it: each developer sends their line to the System designer or product management, who add it with a commit. `/pipeline:init-code` prints that line.
 
 ### 3. Write the first PRD
 
@@ -98,50 +113,89 @@ Write access is how the pipeline knows who holds the two roles. Organization own
 
 ### 4. Design the first project
 
-1. Product management creates the project and its milestones in Linear from [linear/project-template.md](linear/project-template.md).
+1. Product management creates the project and its milestones in the task manager (Linear, Jira or any other) from [task-manager/project-template.md](task-manager/project-template.md).
 2. The System designer runs `/pipeline:design <project>` in the design repo. The project's change is whatever `prd.md` says that the design docs don't reflect yet, so for a new product it is the whole PRD. The agent writes the design docs on `design/<project>` and opens a draft PR.
 3. The System designer reviews it and approves it by marking the PR **Ready for review**. Code repos can't start before that.
 
 ### 5. Create the code repos
 
-The developers decide which code repos the subsystems need and what they are called. For each one, a developer runs `/pipeline:init-code`. It asks for the design repo and branch, the subsystem, the repo name, the owner, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
+The developers decide which code repos the subsystems need and what they are called. For each one, a developer creates an empty repo on their git host and runs `/pipeline:init-code`. It asks for the repo's link, the design repo's link and branch, the subsystem, the developers' team, and the build and test commands. It stops if the design is not approved. Then it:
 
-- creates the repo from the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and the commands filled in;
+- pushes the scaffold, with the subsystem, its `CMP-` IDs (read from `components.md`) and the commands filled in;
 - adds the design repo as the read-only `design/` submodule;
 - creates the findings archive, branch `pipeline/findings`;
-- gives **write** to the developers' team (organizations);
-- protects `main` (pull requests only) and the findings archive (no force-push, no deletion);
+- lists the access to set: protect `main` (pull requests only) and the findings archive (no force-push, no deletion, no pull request rule), and give **write** to the developers' team (organizations);
+- reads it back, shows what each item should be and what it is, and asks you to confirm it;
+- prints the line the developer sends to the System designer or product management, to be added to the Developers table in the design repo;
 - offers to post the repo on the design PR, so the System designer can fill the Repo column of `components.md`.
 
 Run it again when a later project adds a subsystem. Fill any `<command>` left in the repo's `CLAUDE.md` before building.
 
 ### 6. Build the first project
 
-1. Create one Linear issue per code repo per milestone from [linear/issue-template.md](linear/issue-template.md).
+1. Create one work item per code repo per milestone in the task manager from [task-manager/issue-template.md](task-manager/issue-template.md).
 2. Continue at step 3 of [Run a project through the pipeline](COOKBOOK.md#run-a-project-through-the-pipeline): `/pipeline:spec <subsystem> design/<project>` in each code repo.
 
 ## Start the next project
 
 Each later project is a new update to `prd.md`, handed to the development teams. Product management changes `prd.md` on branch `design/<project>`, and the project runs through every step of the [COOKBOOK](COOKBOOK.md#run-a-project-through-the-pipeline). There is no guided command for this change yet; `/pipeline:prd` covers the first PRD only.
 
+## Run the spec pilot in Claude Code or Codex
+
+Run both invocations from the subsystem code repo. They use the same [spec procedure](pipeline-plugin/procedures/spec.md) and output `docs/spec.md`.
+
+| Agent | Invocation | Entry point |
+|---|---|---|
+| Claude Code | `/pipeline:spec frontend design/checkout` | [Claude skill](pipeline-plugin/claude/skills/spec/SKILL.md) |
+| Codex | `$pipeline-spec frontend design/checkout` | [Codex skill](pipeline-plugin/codex/skills/spec/SKILL.md) |
+
+### Install the Codex skill once per machine
+
+From an accessible local pipeline checkout, link the skill into your user skills directory:
+
+```sh
+mkdir -p ~/.agents/skills
+ln -s /absolute/path/to/pipeline-plugin/codex/skills/spec ~/.agents/skills/pipeline-spec
+```
+
+Launch Codex in a subsystem code repo and invoke `$pipeline-spec` by name. The skill resolves the symlink to find the shared pipeline files. To use a different checkout in one repo, put a link named `pipeline-spec` under that repo's `.agents/skills/` and exclude that specific link via `.git/info/exclude`. If Codex shows both entries, select the repo-scoped skill for that repo. Keep the Codex checkout on the same pipeline revision as the installed Claude plugin when comparing runs.
+
+If the Codex sandbox blocks a Git operation during `spec`, such as fetching into the design submodule, approve that operation when Codex asks or start the Codex CLI with `--approve-for-me` to use automatic approval review.
+
+For an existing repo without `AGENTS.md`, tell Codex to read the code repo's `CLAUDE.md`. During `spec`, both agents read the design instructions from the approved commit after pinning it. Existing code repos can replace the legacy `@design/CLAUDE.md` import with the on-demand design instruction in the [current scaffold](pipeline-plugin/scaffolds/code-repo/CLAUDE.md).
+
+### Enable Codex hooks in a code repo
+
+Install the [Codex hook config](pipeline-plugin/codex/hooks/hooks.json) as `.codex/hooks.json` in each repo where you want the hooks. If the repo already has a hook config, merge the two hook definitions into it. Replace older copies of the pipeline hook definitions to pick up the new lookup. Trust the project and review and enable the hooks with `/hooks`.
+
+The hook commands use the repo-local skill link if it exists and otherwise use the machine-wide link. Both links point to a checkout containing the same shared Bash scripts that Claude Code calls.
+
+Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. The edit guard requires `jq` and `realpath`. It blocks the edit and names the missing dependency if either is unavailable. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
+
+Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths. The Codex entry point in this pilot covers `spec`.
+
 ## Commands
 
-| Command | Run in | Step |
-|---|---|---|
-| `/pipeline:init-design` | anywhere | setup |
-| `/pipeline:prd` | design repo | setup |
-| `/pipeline:design <project>` | design repo | 2 |
-| `/pipeline:init-code` | anywhere | after 2 |
-| `/pipeline:spec <subsystem> design/<project>` | code repo | 3, 12 |
-| `/pipeline:plan <linear-issue>` | code repo | 4 |
-| `/pipeline:verify-plan` | code repo | 5 |
-| `/pipeline:build` | code repo | 7 |
-| `/pipeline:verify-sim`, `/pipeline:verify-real` | code repo | 8, 9 |
-| `/pipeline:finding` | code repo | any |
-| `/pipeline:findings-sync` | code repo | any, 11 |
-| `/pipeline:verify-design` | code repo | 13 |
-| `/pipeline:pr` | code repo | 14 |
-| `/pipeline:merge` | code repo | 17 |
+| Skill | Claude Code | Codex | Run in | Step |
+|---|---|---|---|---|
+| `init-design` | `/pipeline:init-design` | — | anywhere | setup |
+| `prd` | `/pipeline:prd` | — | design repo | setup |
+| `design` | `/pipeline:design <project>` | — | design repo | 2 |
+| `init-code` | `/pipeline:init-code` | — | anywhere | after 2 |
+| `spec` | `/pipeline:spec <subsystem> design/<project>` | `$pipeline-spec <subsystem> design/<project>` | code repo | 3, 12 |
+| `plan` | `/pipeline:plan [work items]` | — | code repo | 4 |
+| `verify-plan` | `/pipeline:verify-plan` | — | code repo | 5 |
+| `build` | `/pipeline:build` | — | code repo | 7 |
+| `verify-sim` | `/pipeline:verify-sim` | — | code repo | 8 |
+| `verify-real` | `/pipeline:verify-real` | — | code repo | 9 |
+| `finding` | `/pipeline:finding` | — | code repo | any |
+| `verify-system` | `/pipeline:verify-system <project>` | — | design repo | 11 |
+| `findings-sync` | `/pipeline:findings-sync` | — | code repo | any, 11 |
+| `verify-design` | `/pipeline:verify-design` | — | code repo | 13 |
+| `pr` | `/pipeline:pr` | — | code repo | 14 |
+| `merge` | `/pipeline:merge` | — | code repo | 17 |
+
+A dash marks a skill without a native Codex entry point.
 
 Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are human and have no command.
 
@@ -154,5 +208,5 @@ Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are hum
 | `CHANGELOG.md` | Release history of the pipeline and plugin |
 | `diagrams/` | Pipeline diagram |
 | `simulations/` | Teaching runs of the pipeline: report and gaps per run |
-| `pipeline-plugin/` | Claude Code plugin: skills, templates, hooks, setup scripts, and the starter files for new design and code repos (`scaffolds/`) |
-| `linear/` | Linear project and issue templates |
+| `pipeline-plugin/` | Agent entry points in `claude/` and `codex/`, with shared procedures, scripts, templates, and repo scaffolds. Claude hooks are in `claude/hooks/hooks.json` |
+| `task-manager/` | Project and work item templates for any task manager (Linear, Jira, ...) |

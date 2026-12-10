@@ -8,22 +8,22 @@ A project is a new update to `prd.md`, handed to the development teams ([terms](
 
 | # | Who | Where | Do |
 |---|---|---|---|
-| 1 | You | Linear + design repo | Create the Linear project and its milestones from `linear/project-template.md`. On branch `design/<project>`, change `prd.md`: add or change `AC-` IDs (next free ID; retire, never renumber), with Subsystems `TBD`. For the first project the PRD is already merged by `/pipeline:prd`; just create the branch. |
+| 1 | You | Task manager + design repo | Create the project and its milestones in your task manager from `task-manager/project-template.md`. On branch `design/<project>`, change `prd.md`: add or change `AC-` IDs (next free ID; retire, never renumber), with Subsystems `TBD`. For the first project the PRD is already merged by `/pipeline:prd`; just create the branch. |
 | 2 | Design session, then System designer | Design repo | `/pipeline:design <project>` → draft design PR. The System designer reviews it (optionally with the flow trace) and approves by marking it **ready for review**. Developers choose the code repo for any new subsystem and create it with `/pipeline:init-code`. |
 | 3 | Code session | Each affected code repo | `/pipeline:spec <subsystem> design/<project>` → `docs/spec.md` on branch `work/<project>` (stops if the design is not approved) |
-| 4 | Code session | Code repo | `/pipeline:plan <linear-issue>` → `docs/plan.md`, `docs/subsystem-design.md` |
+| 4 | Code session | Code repo | `/pipeline:plan` → one `docs/plan.md` for the project, tasks tagged with milestone and work item;, `docs/subsystem-design.md` |
 | 5 | Reviewer subagent | Code repo | `/pipeline:verify-plan` → `.pipeline/verify-report.md` |
 | 6 | You | | Read the report. To approve, set `status: approved` in `plan.md`. To revise, go back to step 4. `/pipeline:build` commits your approval. |
 | 7 | Code session | Code repo | `/pipeline:build` |
 | 8 | Code session | Code repo | `/pipeline:verify-sim` |
 | 9 | You + session | Real environment | `/pipeline:verify-real` |
 | 10 | You | | Review the diff. Say "go" or send it back to build. |
-| 11 | Code session | Code repo | `/pipeline:findings-sync` → checks every design finding issue is decided; you choose issue or known issue for open local ones |
+| 11 | System designer, then code session | Design repo, then code repo | `/pipeline:verify-system <project>` → the System designer checks each decided finding with a test they choose and closes it as resolved, deferred or known issue (recorded); then `/pipeline:findings-sync` → checks every design finding issue is closed; you choose issue or known issue for open local ones |
 | 12 | Code session | Code repo | Take the latest design update: `/pipeline:spec <subsystem> design/<project>`. Done earlier whenever progress allows; required here. |
 | 13 | Reviewer subagent | Code repo | `/pipeline:verify-design` → `.pipeline/conformance-report.md`. Fail: back to step 7. |
 | 14 | Code session | Code repo | `/pipeline:pr` |
-| 15 | You | Design PR | When every box under "Affected subsystems" is ticked, confirm the merge. |
-| 16 | You | Design repo | Merge the design PR (once for the project). |
+| 15 | Product management (or the System designer, whoever didn't open the design PR) | Design PR | When every box under "Affected subsystems" is ticked, approve the design PR on GitHub. A comment or a chat message is not an approval. If one person holds both roles, they confirm explicitly instead. |
+| 16 | You | Design repo | Merge the design PR (once for the project), after checking the approval is on its head commit. |
 | 17 | Code session | Each code repo | `/pipeline:merge` |
 
 ## Handle a finding
@@ -39,14 +39,14 @@ The agent raises it with `/pipeline:finding`, writes it to the findings archive 
 
 1. The agent opens an issue in the design repo: problem, evidence and a suggested design change, labelled `finding` and `project:<project>`, assigned to the System designer and @mentioning them.
 2. The System designer decides. Comments on the issue decide nothing.
-   - **Change the design:** commit to the design branch with the issue in the message (`design: claim code DF-007 (#12)`), on GitHub or through `/pipeline:design <project>`. A `prd.md` change is committed by product management.
+   - **Change the design:** commit to the design branch with the issue in the message (`design: claim code DF-007 (#12)`), on GitHub or through `/pipeline:design <project>`. A `prd.md` change is committed by product management, except the Subsystems column, which the System designer commits.
    - **Duplicate:** close the issue as `duplicate` of the original.
    - **Skip:** close the issue as `not planned`, with the reason.
 3. In the code repo, `/pipeline:findings-sync` reads the issue and records the decision.
-4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied`, its issue is closed as completed with the SHA, and the plan is refreshed.
+4. Take the design update when progress allows: `/pipeline:spec <subsystem> design/<project>`. A task blocked by the finding takes it first. The finding becomes `applied` and the plan is refreshed; the issue stays open.
 5. Other code repos see "design update" at session start and take it when their progress allows; all take it before the merge gate.
 
-**Undecided at the end** (step 11): every design finding issue must be decided. For open local findings, you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
+**System-level check** (step 11): the System designer runs `/pipeline:verify-system <project>` in the design repo. For each decided issue they choose the test, see the result, and close the issue as resolved, deferred or known issue, or leave it open to decide again. The test and the outcome are recorded in `verification/<project>.md`. Then every design finding issue must be closed. For open local findings, you choose per finding between a GitHub issue in the design repo or a known issue in the code PR description.
 
 ## Handle a test failure
 

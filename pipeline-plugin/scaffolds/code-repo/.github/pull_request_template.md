@@ -1,4 +1,4 @@
-**Linear issue:** <link>
+**Work items:** <links in the task manager>
 **Design branch / SHA:** <design/project> @ <design submodule commit>
 **Spec / plan:** [docs/spec.md](docs/spec.md), [docs/plan.md](docs/plan.md)
 **Conformance:** [.pipeline/conformance-report.md](.pipeline/conformance-report.md) — <pass>

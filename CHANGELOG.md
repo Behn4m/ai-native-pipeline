@@ -2,6 +2,28 @@
 
 Release history of the pipeline. Versions match `version` in [pipeline-plugin/.claude-plugin/plugin.json](pipeline-plugin/.claude-plugin/plugin.json).
 
+## 0.6.0 — 2026-12-09
+
+- Pilot the shared subsystem spec procedure in Claude Code and Codex. Check design PR approval before updating the submodule, and stop on a dirty checkout or a failed fast-forward.
+- New design and code repositories include `AGENTS.md`. Setup verification checks for it on `main`.
+- Agent-specific files live in `pipeline-plugin/claude/` and `pipeline-plugin/codex/`. Update existing Claude plugin installs to pick up the new paths.
+- Claude Code and Codex hook configurations call the same session-start and design edit guard scripts.
+
+## 0.5.0 — 2026-12-06
+
+Setup is semi-automatic and works on any git host: the human creates repos and sets access, the agent checks it. Fixes N1 from the second HomeHub simulation, where `init-design` lowered the person running it from admin to write and then couldn't finish.
+
+- `/pipeline:init-design` and `/pipeline:init-code` take the link of an empty repo the human created. They push the scaffold (and, for a code repo, the design submodule and the findings archive), then list the access to set with links to the GitHub settings pages, in a safe order. `--verify` reads access back and shows what each item should be and what it is; setup is done when the human confirms it. The agent never creates a repo or changes access, so it needs only write.
+- Any git host. GitHub and GitLab access is read back; on another host the agent pushes with plain git and the human confirms each access item (`ASK` rows). The steps after setup still need GitHub. Shared host code is in `scripts/host.sh`.
+- People are named by name, email and host login (`Name <email> @login`). The design repo's `CLAUDE.md` has a Developers table: developers can't change the design repo, so `/pipeline:init-code` prints the line a developer sends to the System designer or product management, who add it.
+- `prd.md` is committed only by product management and the System designer, identified by the name and email under People; the System designer commits only the Subsystems column. The design session shows the subsystems and commits them only as the System designer. New `check-prd.sh` checks a design branch's `prd.md` commits before the design PR is pushed (N2).
+- Only the System designer closes a decided design finding issue, after a system-level check at step 11 (new `/pipeline:verify-system`). They choose the test (paper, the code repos' test reports, an end-to-end run, or another) and the outcome: resolved, deferred to a later project, known issue, or not resolved (decided again). The test and outcome are recorded in `verification/<project>.md` by their commit; a closure counts only with that record. `/pipeline:spec` no longer closes issues when a repo takes a design update; the design PR merges only when every finding issue is closed (N4).
+- Any task manager, not only Linear: `linear/` is now `task-manager/`, with project and work item templates for Linear, Jira, GitHub Projects or any other. One plan per code repo per project; each task names its milestone and work item, and `/pipeline:plan` takes work items as optional arguments. `init-code --linear` is now `--task-project` (N5).
+- `/pipeline:build` checks whether the design branch moved past this repo's design version. If it did, tasks that map a changed ID wait until the repo takes the update; other tasks continue (N6).
+- Step 15 is now the approving review on the design PR, by product management or the System designer, whoever did not open it, matching the ruleset on `main`. A chat confirmation counts only when one person holds both roles (N8).
+- `--owner`, `--visibility` and `--name` are gone; they come from the repo link. `--design` takes the design repo's link.
+- Fix: a relative `--dir` no longer gives a false `FAIL` for the design submodule.
+
 ## 0.4.0 — 2026-12-01
 
 Set up a new product from scratch: design repo, first PRD and code repos.

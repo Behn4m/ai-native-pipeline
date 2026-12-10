@@ -1,7 +1,8 @@
 #!/bin/bash
-# SessionStart: warn when the design branch moved since docs/spec.md was written,
+# Shared SessionStart: warn when the design branch moved since docs/spec.md was written,
 # and list findings that need attention. Never blocks; output is added to the session.
-root="${CLAUDE_PROJECT_DIR:-$PWD}"
+root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null)}"
+[ -n "$root" ] && cd "$root" || exit 0
 
 # Attach or update the findings archive first, so a fresh clone sees its findings.
 # Stay quiet when it is simply up to date or does not exist yet.
@@ -20,13 +21,13 @@ timeout 15 git -C "$root/design" fetch -q origin "$branch" 2>/dev/null
 git -C "$root/design" ls-remote --exit-code origin "refs/heads/$branch" >/dev/null 2>&1
 if [ $? -eq 2 ]; then
   echo "Pipeline: the design branch $branch no longer exists on origin; the design PR was merged or closed."
-  echo "If this repo's code PR is open, run /pipeline:merge. Otherwise stop and ask the human; do not plan or build."
+  echo "If this repo's code PR is open, run the merge step. Otherwise stop and ask the human; do not plan or build."
   exit 0
 fi
 head=$(git -C "$root/design" rev-parse -q --verify "origin/$branch" 2>/dev/null)
 if [ -n "$head" ] && [ "$head" != "$sha" ]; then
   echo "Pipeline: the design branch $branch has a design update since docs/spec.md was written (spec ${sha:0:7}, branch ${head:0:7})."
-  echo "Take it with /pipeline:spec <subsystem> $branch when progress allows (step 12). A task blocked by a design finding takes it first; the merge gate needs it."
+  echo "When progress allows, run the spec step with your subsystem and branch $branch (step 12). A task blocked by a design finding takes it first; the merge gate needs it."
 fi
 
 project=${branch#design/}
