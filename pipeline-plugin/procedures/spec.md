@@ -7,6 +7,7 @@ Inputs: `subsystem`, `branch` (the design branch), and the absolute pipeline roo
 2. Create or switch to `work/<project>`, using code repo `main` as the base when the branch is new. The project is the design branch without the `design/` prefix. Do not recurse into the submodule when switching the code branch. Copy the SHA from the script's `design_sha=<sha>` output verbatim into the spec header and record the input branch as `design_branch`.
 3. Use the pinned design commit for all design context. Read the design rules with `git -C design show <design_sha>:CLAUDE.md` and read the design documents relevant to the subsystem. Reuse any of these files already read at the same commit in this session. Run `git -C design diff origin/main...<design_sha>` once and use it to identify changed design IDs and project acceptance criteria. Stop if the diff fails.
 4. Fill `docs/spec.md` from `templates/spec.md` under the pipeline root:
+   - Task manager project: set `task_project` from the **Task manager project** line in the code repo’s root `CLAUDE.md`.
    - Owned components: the CMP IDs owned by the requested subsystem.
    - Responsibilities: trace to UF steps.
    - Interfaces: cite DF IDs only. Never define or extend one.
