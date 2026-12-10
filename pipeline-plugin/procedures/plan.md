@@ -2,6 +2,8 @@
 
 Inputs: optional `work_items` links and the absolute pipeline root supplied by the entry point.
 
+When calling the `finding` step, invoke its installed skill if this agent can invoke skills. Otherwise read and follow `procedures/finding.md` under the same pipeline root.
+
 Start by reading the design rules with `git -C design show <design_sha>:CLAUDE.md`, using the SHA in `docs/spec.md`. Reuse the rules if already read at that SHA in this session.
 
 Run in a **code repo**. No code in this step.
@@ -16,6 +18,6 @@ One plan per code repo per project, covering all its milestones. Each task names
    - Every place the plan narrows the spec is listed under Deviations. A deviation never changes the system design; if covering something needs a design change (a missing error case, a new field, a looser limit), it is a design finding.
    - Open points are split into design questions and product questions.
    - Tasks are small enough to build and test one at a time. Each names its milestone (from the design PR) and the work item for that milestone: from the work item inputs, or ask the human. A task without a work item is listed as an open point.
-4. If a design question blocks the plan or would need a design change, run the `finding` step for it and stop. If the `finding` step is unavailable in this agent, report the design branch, affected IDs, and evidence so the human can run the step in an agent that provides it. State that the findings have yet to be recorded. Stop before publishing.
+4. If a design question blocks the plan or would need a design change, run the `finding` step for it and stop before publishing the plan.
 5. Commit `docs/plan.md` and `docs/subsystem-design.md` (`plan: <project>`, status draft) and push.
 6. Report the plan summary and tell the human to run the `verify-plan` step.

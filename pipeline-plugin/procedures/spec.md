@@ -2,6 +2,8 @@
 
 Inputs: `subsystem`, `branch` (the design branch), and the absolute pipeline root supplied by the entry point. If an input is missing, ask before proceeding. Run from the code repository root. Treat the design files as read-only.
 
+When calling the `finding` step, invoke its installed skill if this agent can invoke skills. Otherwise read and follow `procedures/finding.md` under the same pipeline root.
+
 0. Confirm the System designer approved the design before changing any checkout or branch. Use `git -C design remote get-url origin` to find the GitHub owner and repo (strip a trailing `.git`), then run `gh pr list -R <owner/repo> --head <branch> --state open --json number,url,isDraft`. Proceed only if exactly one open PR matches and its `isDraft` is false. Stop if the PR is a draft, is missing or ambiguous, or the check fails.
 1. Run `scripts/design-state.sh <branch>` from the pipeline root, with the code repository as the working directory. Pass the branch as a single argument. The script checks for local edits inside `design/` before fetching and fast-forwarding. On failure, stop and report the reason.
 2. Create or switch to `work/<project>`, using code repo `main` as the base when the branch is new. The project is the design branch without the `design/` prefix. Do not recurse into the submodule when switching the code branch. Copy the SHA from the script's `design_sha=<sha>` output verbatim into the spec header and record the input branch as `design_branch`.
@@ -14,7 +16,7 @@ Inputs: `subsystem`, `branch` (the design branch), and the absolute pipeline roo
    - Constraints: only the CON IDs that apply to this subsystem.
    - Acceptance criteria: of the non-retired AC IDs that name this subsystem, those added or changed in the diff above are **project ACs**; the rest are **regression ACs**. A regression AC with no automated test is an open point for the plan.
    - Design diff impact: what the changes above mean for this subsystem. "None" if nothing.
-5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run the finding step for each problem you find, then stop. If the `finding` step is unavailable in this agent, report the design branch, affected IDs, and evidence so the human can run the step in an agent that provides it. State that the findings have yet to be recorded. Stop before publishing.
+5. If the system design is missing something this subsystem needs, contradicts itself, or rests on a wrong assumption, run the `finding` step for each problem, passing the branch and SHA selected by this run, then stop before publishing the spec.
 6. Run `scripts/attach-findings.sh` from the pipeline root, with the code repository as the working directory. If it reports `unreachable`, say in the report that findings could not be checked. If an archive exists, then for every `decided` design finding of this project whose decision commit is in the design commit above (`git -C design merge-base --is-ancestor <decision sha> <design_sha>`):
    - Set `status: applied`.
    - Never close its issue: the System designer closes it after their system-level check (the `verify-system` step, step 11).

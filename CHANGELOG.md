@@ -4,7 +4,7 @@ Release history of the pipeline. Versions match `version` in [pipeline-plugin/.c
 
 ## 0.6.0 — 2026-12-09
 
-- Pilot the shared subsystem spec procedure in Claude Code and Codex. Check design PR approval before updating the submodule, and stop on a dirty checkout or a failed fast-forward.
+- Share all 16 pipeline skill procedures between Claude Code and Codex. The spec step checks design PR approval before updating the submodule and stops on a dirty checkout or a failed fast-forward.
 - New design and code repositories include `AGENTS.md`. Setup verification checks for it on `main`.
 - Agent-specific files live in `pipeline-plugin/claude/` and `pipeline-plugin/codex/`. Update existing Claude plugin installs to pick up the new paths.
 - Claude Code and Codex hook configurations call the same session-start and design edit guard scripts.

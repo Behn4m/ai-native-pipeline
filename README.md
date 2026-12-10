@@ -140,24 +140,26 @@ Run it again when a later project adds a subsystem. Fill any `<command>` left in
 
 Each later project is a new update to `prd.md`, handed to the development teams. Product management changes `prd.md` on branch `design/<project>`, and the project runs through every step of the [COOKBOOK](COOKBOOK.md#run-a-project-through-the-pipeline). There is no guided command for this change yet; `/pipeline:prd` covers the first PRD only.
 
-## Run the spec and planning pilot in Claude Code or Codex
+## Run the pipeline in Claude Code or Codex
 
-Run from the subsystem code repo. Both agents use the same [spec](pipeline-plugin/procedures/spec.md), [plan](pipeline-plugin/procedures/plan.md), and [verify-plan](pipeline-plugin/procedures/verify-plan.md) procedures.
+Use the repo listed for each command below. Both agents use the same [procedures](pipeline-plugin/procedures), scripts, and templates.
 
-Run `verify-plan` independently of the authoring conversation. Claude uses its forked reviewer. Start a fresh session for Codex and invoke the review skill from the work branch. Only the human can approve the plan.
+Run `verify-plan` and `verify-design` independently of the authoring conversation. Claude uses its forked reviewer. Start a fresh session for Codex and invoke the review skill from the work branch. Only the human can approve the plan.
 
 ### Install the Codex skills once per machine
 
 From an accessible local pipeline checkout, link the skills into your user skills directory:
 
 ```sh
+pipeline_root=/absolute/path/to/pipeline-plugin
 mkdir -p ~/.agents/skills
-for step in spec plan verify-plan; do
-  ln -s "/absolute/path/to/pipeline-plugin/codex/skills/$step" "$HOME/.agents/skills/pipeline-$step"
+for skill in "$pipeline_root"/codex/skills/*/SKILL.md; do
+  skill_dir=$(dirname "$skill")
+  ln -s "$skill_dir" "$HOME/.agents/skills/pipeline-$(basename "$skill_dir")"
 done
 ```
 
-Launch Codex in a subsystem code repo and invoke the skills by name using the commands below. Each skill resolves its symlink to find the shared pipeline files. To use a different checkout in one repo, link `pipeline-spec`, `pipeline-plan`, and `pipeline-verify-plan` under that repo's `.agents/skills/`, all pointing to the same pipeline checkout. Exclude those three specific links via `.git/info/exclude`. If Codex shows both user-level and repo-level entries, choose the repo-level entries for all three steps. Keep the Codex checkout on the same pipeline revision as the installed Claude plugin when comparing runs.
+Launch Codex in the repo for that step and invoke the skill by name using the commands below. Each skill resolves its symlink to find the shared pipeline files. Codex can also select `finding` or `prd` automatically when the request matches their descriptions. To use a different checkout in one repo, run the same loop for that checkout with the repo’s `.agents/skills/` as the destination. Override all pipeline skill links together and exclude those specific links via `.git/info/exclude`. If Codex shows both user-level and repo-level entries, choose the repo-level entries consistently. Keep the Codex checkout on the same pipeline revision as the installed Claude plugin when comparing runs.
 
 If the Codex sandbox blocks a Git operation during `spec`, such as fetching into the design submodule, approve that operation when Codex asks or start the Codex CLI with `--approve-for-me` to use automatic approval review.
 
@@ -171,30 +173,28 @@ The hook commands use the repo-local `pipeline-spec` link if it exists and other
 
 Both agents run `check-design.sh` at session start and `guard-design.sh` before their registered file-edit tools. The guard covers Claude's Edit, Write, MultiEdit and NotebookEdit and Codex's `apply_patch`. The edit guard requires `jq` and `realpath`. It blocks the edit and names the missing dependency if either is unavailable. Shell commands are outside the guard's scope. The shared `spec` procedure still checks the design checkout with `design-state.sh`.
 
-Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths. The native Codex entry points cover `spec`, `plan`, and `verify-plan`.
+Both agents use the same design submodule, spec template, `docs/spec.md`, `docs/plan.md`, and findings archive. Verification reports stay at the canonical `.pipeline/` paths.
 
 ## Commands
 
 | Skill | Claude Code | Codex | Run in | Step |
 |---|---|---|---|---|
-| `init-design` | `/pipeline:init-design` | — | anywhere | setup |
-| `prd` | `/pipeline:prd` | — | design repo | setup |
-| `design` | `/pipeline:design <project>` | — | design repo | 2 |
-| `init-code` | `/pipeline:init-code` | — | anywhere | after 2 |
+| `init-design` | `/pipeline:init-design` | `$pipeline-init-design` | anywhere | setup |
+| `prd` | `/pipeline:prd` | `$pipeline-prd` | design repo | setup |
+| `design` | `/pipeline:design <project>` | `$pipeline-design <project>` | design repo | 2 |
+| `init-code` | `/pipeline:init-code` | `$pipeline-init-code` | anywhere | after 2 |
 | `spec` | `/pipeline:spec <subsystem> design/<project>` | `$pipeline-spec <subsystem> design/<project>` | code repo | 3, 12 |
 | `plan` | `/pipeline:plan [work items]` | `$pipeline-plan [work items]` | code repo | 4 |
 | `verify-plan` | `/pipeline:verify-plan` | `$pipeline-verify-plan` | code repo | 5 |
-| `build` | `/pipeline:build` | — | code repo | 7 |
-| `verify-sim` | `/pipeline:verify-sim` | — | code repo | 8 |
-| `verify-real` | `/pipeline:verify-real` | — | code repo | 9 |
-| `finding` | `/pipeline:finding` | — | code repo | any |
-| `verify-system` | `/pipeline:verify-system <project>` | — | design repo | 11 |
-| `findings-sync` | `/pipeline:findings-sync` | — | code repo | any, 11 |
-| `verify-design` | `/pipeline:verify-design` | — | code repo | 13 |
-| `pr` | `/pipeline:pr` | — | code repo | 14 |
-| `merge` | `/pipeline:merge` | — | code repo | 17 |
-
-A dash marks a skill without a native Codex entry point.
+| `build` | `/pipeline:build` | `$pipeline-build` | code repo | 7 |
+| `verify-sim` | `/pipeline:verify-sim` | `$pipeline-verify-sim` | code repo | 8 |
+| `verify-real` | `/pipeline:verify-real` | `$pipeline-verify-real` | code repo | 9 |
+| `finding` | `/pipeline:finding` | `$pipeline-finding` | code repo | any |
+| `verify-system` | `/pipeline:verify-system <project>` | `$pipeline-verify-system <project>` | design repo | 11 |
+| `findings-sync` | `/pipeline:findings-sync [scope]` | `$pipeline-findings-sync [scope]` | code repo | any, 11 |
+| `verify-design` | `/pipeline:verify-design` | `$pipeline-verify-design` | code repo | 13 |
+| `pr` | `/pipeline:pr` | `$pipeline-pr` | code repo | 14 |
+| `merge` | `/pipeline:merge` | `$pipeline-merge` | code repo | 17 |
 
 Steps are in [PIPELINE.md](PIPELINE.md#steps). Steps 1, 6, 10, 15 and 16 are human and have no command.
 
